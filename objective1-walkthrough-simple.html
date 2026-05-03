@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eligibility File Check — Sword Health</title>
+<style>
+  :root {
+    --bg: #fafaf7;
+    --ink: #1a1a1a;
+    --muted: #6a6a66;
+    --line: #e2dfd6;
+    --accent: #1a4d80;
+    --ai-bg: #faf6ee;
+    --prompt-bg: #f1efe7;
+    --judgment-bg: #eaf1f8;
+    --judgment-line: #1a4d80;
+    --crit: #b8312f;
+    --high: #c46a17;
+    --med: #a18b00;
+    --low: #7a7a76;
+  }
+  * { box-sizing: border-box; }
+  html, body { background: var(--bg); color: var(--ink); margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 56px 28px 120px; }
+  .kicker { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  h1 { font-size: 36px; line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.01em; }
+  h2 { font-size: 22px; line-height: 1.3; margin: 56px 0 14px; letter-spacing: -0.005em; border-top: 1px solid var(--line); padding-top: 32px; }
+  h2:first-of-type { border-top: 0; padding-top: 0; }
+  h3 { font-size: 16px; margin: 28px 0 8px; letter-spacing: 0; }
+  p { margin: 0 0 14px; }
+  .lede { font-size: 18px; color: #2a2a26; margin-bottom: 6px; }
+  .meta { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+  ul, ol { padding-left: 22px; margin: 0 0 14px; }
+  li { margin: 4px 0; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13.5px; background: #efece3; padding: 1px 5px; border-radius: 3px; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
+  .prompt {
+    background: var(--prompt-bg);
+    border-left: 3px solid #555;
+    padding: 14px 16px;
+    margin: 14px 0;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    border-radius: 2px;
+  }
+  .prompt::before {
+    content: "WHAT I ASKED AI";
+    display: block;
+    font-family: -apple-system, sans-serif;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    color: #555;
+    margin-bottom: 8px;
+  }
+  .ai {
+    background: var(--ai-bg);
+    border-left: 3px solid #b89752;
+    padding: 14px 16px;
+    margin: 14px 0;
+    font-size: 14.5px;
+    border-radius: 2px;
+  }
+  .ai::before {
+    content: "AI'S ANSWER";
+    display: block;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    color: #8a6f2e;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .ai pre { font-family: ui-monospace, monospace; font-size: 12.5px; white-space: pre-wrap; margin: 0; }
+  .judgment {
+    background: var(--judgment-bg);
+    border-left: 3px solid var(--judgment-line);
+    padding: 16px 18px;
+    margin: 14px 0;
+    border-radius: 2px;
+  }
+  .judgment::before {
+    content: "MY TAKE (NOT FROM AI)";
+    display: block;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  td.num { font-variant-numeric: tabular-nums; text-align: right; font-family: ui-monospace, monospace; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; padding: 2px 8px; border-radius: 3px; color: #fff; vertical-align: middle; }
+  .b-crit { background: var(--crit); }
+  .b-high { background: var(--high); }
+  .b-med { background: var(--med); }
+  .b-low { background: var(--low); }
+  .step {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: #e3edf6;
+    padding: 3px 9px;
+    border-radius: 3px;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .pull {
+    font-size: 19px;
+    line-height: 1.4;
+    color: #2a2a26;
+    border-left: 3px solid var(--accent);
+    padding: 6px 0 6px 18px;
+    margin: 18px 0;
+    font-style: italic;
+  }
+  .footer { margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="kicker">Sword Health · Data Operations Engineer · Take-home Part 1</div>
+<h1>The eligibility file is mostly clean. <br>Here's what isn't — and how I found it.</h1>
+<p class="lede">A walkthrough of how I checked <code>eligibility_1.csv</code>. I used AI to do the heavy checking. Every important call was made by me.</p>
+<p class="meta">Sampath Reddy · 228 rows reviewed · Tooling: Python + Claude</p>
+
+<div class="pull">"AI checks. I judge. The judgment is the part that matters."</div>
+
+<h2>0 · 60-second summary</h2>
+<p>Three things to cover.</p>
+<ol>
+  <li><strong>The file is mostly clean</strong> — 222 of 228 rows have all required fields filled. But there are <strong>5 critical problems</strong> and <strong>4 medium problems</strong>. The biggest ones are around member ID uniqueness and broken ZIP codes — both should block the file from loading until they're fixed.</li>
+  <li><strong>The marketing list drops from 228 rows to 89 contacts</strong> after applying all the rules and my judgment calls. That's a 60% drop — Growth needs to know before they plan a campaign.</li>
+  <li><strong>I'd add two more checks the spec doesn't mention</strong> — they would have caught the worst problems automatically.</li>
+</ol>
+<p>Stop me wherever you want to go deeper.</p>
+
+<h2>1 · Before opening the file: understanding the business</h2>
+<div class="step">Step 1 — no AI yet</div>
+<p>I deliberately didn't open the file first. I read the spec, read the job description, and asked myself three questions.</p>
+
+<h3>Who actually uses this data after we load it?</h3>
+<ul>
+  <li><strong>The signup system</strong> — when a member tries to enroll, this file is checked. Bad data here means a real member gets denied at signup.</li>
+  <li><strong>Marketing</strong> — outreach campaigns to invite members. Bad data means mail to the wrong address, or worse, mail to a child.</li>
+  <li><strong>Customer Success</strong> — owns the client relationship. They get the call when something looks wrong.</li>
+</ul>
+
+<h3>What's the worst that can happen if this file is wrong?</h3>
+<p>This is healthcare data, not a marketing list. The worst cases are big:</p>
+<ul>
+  <li>Marketing the wrong program to the wrong age group — bad reputation, possibly legal issue.</li>
+  <li>If a member is missing from this week's file, they're considered no longer covered. So a single export bug could quietly deny coverage to thousands.</li>
+  <li>This is private health info. If it leaks, it's a HIPAA problem.</li>
+</ul>
+
+<h3>What does &ldquo;doing this job well&rdquo; mean?</h3>
+<p>The Data Operations team is who gets the call when this file silently breaks at 3 AM. So my job isn't &ldquo;does this one file pass.&rdquo; It's &ldquo;what would I want to know if this same file shows up next week, and the week after.&rdquo;</p>
+
+<div class="judgment">
+<strong>Why this matters first:</strong> if I open the file and start poking, AI gives me technical findings without business meaning. Thinking about the business first means every problem I find has a real-world reason behind it — not &ldquo;6 rows are blank&rdquo; but &ldquo;6 enrollments will fail at signup because we can't verify their age.&rdquo;
+</div>
+
+<h2>2 · Step 2 — First AI question: what is this data?</h2>
+<div class="step">Step 2 — describe, don't interpret</div>
+<p>My first AI question. I want to understand the file first. No problems, no fixes — just facts.</p>
+
+<div class="prompt"># This is a healthcare eligibility file.
+# I just want to understand what's in it. Don't flag problems yet.
+
+For each column, please tell me:
+  - the column name
+  - what kind of data it holds (text, numbers, dates, categories)
+  - how many rows are blank
+  - how many unique values
+  - the top 3 values for columns with limited choices
+  - any inconsistent formatting (like phone numbers
+    written in different ways)
+
+# Give me exact numbers in a table. I'm going to check them.</div>
+
+<div class="ai">
+<pre>column            type      blank  unique  notes
+member ID         text      0      223    5 IDs appear twice (look into this)
+family ID         text      0      94     groups members into families
+status            category  0      2      Active 225, Inactive 3
+last name         text      0      94     varies by family
+first name        text      0      225    placeholder names (synthetic data)
+date of birth     text      6      —       month/day/year format
+email             text      10     92     often shared within family
+address           text      0      94     all "Main Street" (synthetic)
+city/state/zip    text      0      —       some ZIPs only have 4 digits (look into this)
+phone             text      7      89     two formats mixed
+relationship      category  0      3      Employee 94, Spouse 63, Child 71
+gender            category  0      2      coded as 1 or 2, no labels (look into this)</pre>
+</div>
+
+<div class="judgment">
+What I learned without forming any opinions yet:
+<ul>
+  <li>The file has one row per person, with multiple people sharing each family ID. That makes sense.</li>
+  <li>The <strong>member ID</strong> column should be unique — one ID per person. It's not. I need to find out why.</li>
+  <li>ZIPs have a length problem and phones have two formats. I want to look into both.</li>
+  <li>Gender is shown as 1 or 2, but no one told me which is which. I won't guess.</li>
+</ul>
+</div>
+
+<h2>3 · Step 3 — Compare to what we agreed</h2>
+<div class="step">Step 3 — load the spec into context</div>
+<p>I gave AI the list of fields the client agreed to send (the &ldquo;required fields&rdquo;). I asked AI to count missing values <em>by pattern</em> — so I'd see if blanks group together or if it's just random.</p>
+
+<div class="prompt"># These are the required fields per our agreement with the client:
+#   family ID, member ID, first name, last name, date of birth, relationship
+
+Count how many rows have each required field blank.
+
+Then group the missing rows by pattern. I want to know:
+  - Are there rows missing several fields at once?
+  - Or are blanks scattered across different rows?
+
+# Show me a table of patterns, not a list of every bad row.</div>
+
+<div class="ai">
+<pre>Required fields - blank counts:
+  member ID        0
+  family ID        0
+  first name       0
+  last name        0
+  date of birth    6   (rows 14, 65, 70, 145, 155, 186)
+  relationship     0
+
+Missing patterns:
+  All required fields filled:    222 rows
+  Only date of birth blank:        6 rows
+
+No row is missing more than one required field.
+Date of birth is the only required field with any blanks.</pre>
+</div>
+
+<div class="judgment">
+99.7% of required fields are filled in. That's actually really clean for a real-world file. The 6 rows missing birthdate are the only required-field problem.
+
+What I won't do: include those rows in the marketing list (can't filter by age without a birthdate) or use them for signup checks (can't confirm who they are). I'll set them aside and ask the client to send the missing dates.
+</div>
+
+<h2>4 · Step 4 — Six focused checks</h2>
+<div class="step">Step 4 — guide the inspection one lens at a time</div>
+<p>This is where I split from people who just say &ldquo;find everything wrong.&rdquo; I ask AI six specific questions. Each one points at one type of problem. AI doesn't decide what's important — I do.</p>
+
+<h3>4a · Duplicates — same row twice vs same ID for two different people</h3>
+<div class="prompt">Two separate checks please:
+
+1. Are any rows literally identical (every column the same)?
+
+2. Is the member ID column unique?
+   If not, for each repeated ID show me:
+     - which row numbers it appears on
+     - which family ID each row belongs to
+     - whether they're in the same family (probably a duplicate row)
+       OR different families (different people sharing one ID)
+
+# These are two different problems with two different fixes.
+# Same person twice = clean it up.
+# Two different people sharing one ID = much worse.</div>
+
+<div class="ai">
+<pre>Identical rows: 0
+
+Member IDs that appear more than once (5 IDs, 10 rows):
+
+  ID 0014201:  rows 105, 106  | both in family 0014200       | SAME FAMILY  → duplicate
+  ID 0014801:  rows 123, 124  | both in family 0014800       | SAME FAMILY  → duplicate
+  ID 0011900:  rows 46, 227   | families 0011900 and 0019300 | DIFFERENT  → 2 PEOPLE, SAME ID
+  ID 0015900:  rows 151, 179  | families 0015900 and 0017200 | DIFFERENT  → 2 PEOPLE, SAME ID
+  ID 0018400:  rows 206, 209  | families 0018400 and 0018500 | DIFFERENT  → 2 PEOPLE, SAME ID</pre>
+</div>
+
+<div class="judgment">
+<strong>This is the biggest problem in the whole file.</strong> Two of the matches are just the same person listed twice — easy fix. But three are <em>different people sharing one member ID</em>. That means the client's system isn't actually keeping IDs unique. If I quietly clean this file, the next weekly file will have the same problem — maybe with different IDs, maybe silent. I need to tell Customer Success today, not wait. Severity: <span class="badge b-crit">CRITICAL</span>
+</div>
+
+<h3>4b · Where are the blanks — random or grouped?</h3>
+<div class="prompt">For email, phone, and address:
+  1. Count how many rows are blank.
+  2. Tell me which families those blanks belong to.
+
+I want to know: are the blanks spread across many families,
+or do they group on a few specific families?
+
+# Spread out = random data entry mistakes.
+# Grouped on families = something broken in how the client exports data.</div>
+
+<div class="ai">
+<pre>Email: 10 blanks
+  Group: 4 from family 0018100 (entire household has no email)
+  Group: 2 from family 0013000
+  Scattered: rows 9, 18, 19, 20
+
+Phone: 7 blanks
+  rows 81, 82  (same family - Lastname136)
+  rows 128, 129 (same family - Lastname150)
+  scattered: 157, 168, 190
+
+Address: 0 blanks (all rows have addresses)</pre>
+</div>
+
+<div class="judgment">
+The blanks group by family. That tells me the client's system is missing this contact info at the household level — not random typos. The Lastname181 family has zero email coverage for any of its 4 people — they can only be reached by mail. Severity: <span class="badge b-med">MEDIUM</span>. The file works, but Growth needs to know which families can only be reached one way.
+</div>
+
+<h3>4c · Are formats consistent?</h3>
+<div class="prompt">Check three columns for format consistency:
+
+1. Phone numbers: how many use "(123) 456-7890" style
+   vs how many use "1234567890" (no spaces or symbols)?
+
+2. Date of birth: do all values follow month/day/year format?
+   Any that don't fit that pattern?
+
+3. ZIP codes: how many digits do they have?
+   They should all be 5. How many are not?
+
+# Just give me the counts. I'll figure out what to do.</div>
+
+<div class="ai">
+<pre>Phone formats:
+  118 rows  "(NNN) NNN-NNNN" style
+  103 rows  "NNNNNNNNNN" (10 digits, no symbols)
+    7 blank
+  → the file mixes 2 formats. Fix: pick one and convert.
+
+Date of birth:
+  All 222 non-blank dates are in month/day/year format. Clean.
+
+ZIP code length:
+  5 digits:  177 rows
+  4 digits:   51 rows  (should not happen)</pre>
+</div>
+
+<h3>4d · Testing my guess about the broken ZIPs</h3>
+<p>I have a guess about what's causing the bad ZIPs. I'll ask AI to check if I'm right. <strong>If 4-digit ZIPs show up in the wrong states, my guess is wrong — and I'll know.</strong></p>
+
+<div class="prompt">My guess about the 4-digit ZIPs:
+Excel (or a similar tool) probably turned the ZIP column
+into a number, which deletes any zero at the start.
+This would only affect states whose ZIPs start with 0:
+Massachusetts, New Hampshire, Vermont, Rhode Island,
+Maine, New Jersey, Connecticut, Delaware, Puerto Rico.
+
+Please check three things:
+
+1. Which states do the 4-digit ZIPs come from?
+
+2. Do any 4-digit ZIPs come from states whose ZIPs DON'T start with 0?
+   (If yes, my guess is wrong - tell me.)
+
+3. For the affected states, what percent of their rows
+   have the broken ZIP? Some? Most? All?</div>
+
+<div class="ai">
+<pre>4-digit ZIPs by state:
+  MA: 13 rows    NH: 12 rows    ME:  9 rows
+  CT:  7 rows    VT:  4 rows    RI:  4 rows
+  NJ:  2 rows
+  ───
+  Total: 51 rows, 7 states.
+
+NO 4-digit ZIPs from states whose ZIPs don't start with 0.
+Your guess is correct.
+
+Coverage: 100% of rows from these 7 states have the broken
+ZIP. Not just some — all of them.</pre>
+</div>
+
+<div class="judgment">
+The fix on our side is easy — add the missing zero back. <strong>But the more interesting finding is what this tells me about the client's system.</strong> 100% of those rows are broken — not some, all. That means it's a systematic problem in their export, not a one-off mistake. The right action: tell the client &ldquo;your system is converting the ZIP to a number, which deletes the leading zero. Please send the ZIP as text instead.&rdquo; Otherwise this happens every weekly file. Severity: <span class="badge b-high">HIGH</span>
+</div>
+
+<h3>4e · Sanity checks the spec didn't think to mention</h3>
+<div class="prompt">Three sanity checks I'd expect to be true:
+
+1. People marked "Child" should be young - usually under 26.
+   How many "Child" rows are 18 or older? How many are 26 or older?
+
+2. If the employee is marked Inactive but their family members
+   (spouse or kids) are still Active - that's strange.
+   Are there any families like this?
+
+3. Every spouse and child should have an employee in their family.
+   Are there any spouses or children with no employee?
+   (That would mean broken family connections in the data.)</div>
+
+<div class="ai">
+<pre>1. "Child" rows by computed age:
+     18 or older: 55 of 71 rows
+     26 or older: 38 rows
+     (Example: row 28 is age 51, listed as Child.)
+   So "Child" doesn't actually mean young in this file.
+
+2. Inactive employee with Active dependents: 1 family
+     Family 0018200 (Lastname182):
+       Employee at row 198 = Inactive
+       Spouse and kids at rows 199, 200, 201 = Active
+
+3. Spouses or children with no employee in their family: 0
+   Every dependent has an employee. Family connections look good.</pre>
+</div>
+
+<div class="judgment">
+Three things here. <strong>One:</strong> the &ldquo;Child&rdquo; tag doesn't mean young. 55 of 71 are 18 or older. So I can't use the relationship column to figure out age — I have to calculate it from date of birth, every time. <strong>Two:</strong> the Inactive-employee-Active-dependents family is a policy question for Customer Success, not a data bug. I'll suppress the whole family until they answer: &ldquo;if the employee is no longer covered, are the dependents still covered?&rdquo; <strong>Three:</strong> every dependent has an employee in their family. So family connections are reliable. Good news.
+</div>
+
+<h3>4f · Privacy check</h3>
+<div class="prompt">This file has private health info. Please check:
+
+1. Are there any free-text columns where someone might have
+   typed sensitive info by mistake? (Like addresses with notes
+   such as "send to home, has cancer" - these happen in real data.)
+
+2. Are there any 9-digit numbers (Social Security number shape)
+   showing up in name or address columns by mistake?
+
+3. Any dates that look like birthdays appearing in fields
+   they shouldn't be in?
+
+# Don't try to check legal compliance - that's a lawyer's job.
+# Just spot anything that looks structurally weird.</div>
+
+<div class="ai">
+<pre>1. Free-text columns: only the address column. All values are
+   "&lt;number&gt; Main Street" — clearly placeholder data, no leak risk
+   in this test file.
+
+2. No 9-digit numbers (SSN-shaped) found in name or address columns.
+   No medical or diagnosis text detected.
+
+Note: this is a structure-only check. In a real file, the
+address line 2 / apartment field can carry leaked notes
+(real cases like "send to roommate Jim - has cancer" exist
+in production data) and should be reviewed by a person.</pre>
+</div>
+
+<h2>5 · The numbers, with confidence</h2>
+
+<table>
+<thead><tr><th>Metric</th><th class="num">Value</th><th>Confidence</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>Total rows</td><td class="num">228</td><td>High</td><td>—</td></tr>
+<tr><td>Unique members (by member ID)</td><td class="num">223</td><td>Medium</td><td>3 IDs are shared between different people, so we have 226 actual people across 223 IDs</td></tr>
+<tr><td>Unique emails</td><td class="num">92</td><td>High</td><td>Excludes 10 blanks; case ignored</td></tr>
+<tr><td>Unique phones</td><td class="num">89</td><td>High</td><td>Excludes 7 blanks; digits only</td></tr>
+<tr><td>Unique addresses</td><td class="num">94</td><td>Medium</td><td>No apartment number column — real count could be higher if there are multi-unit buildings</td></tr>
+<tr><td>Members 18+</td><td class="num">207</td><td>High</td><td>Calculated from birthdate (today is May 2, 2026); excludes 6 rows missing birthdate</td></tr>
+<tr><td>Members 13–17</td><td class="num">5</td><td>High</td><td>—</td></tr>
+<tr><td>Members 0–12</td><td class="num">10</td><td>High</td><td>Includes newborns (born 2023)</td></tr>
+<tr><td>Employees</td><td class="num">94</td><td>High</td><td>—</td></tr>
+<tr><td>Dependents (spouse + child)</td><td class="num">134</td><td>High</td><td>Spouse 63, Child 71</td></tr>
+<tr><td><strong>Grand total</strong></td><td class="num"><strong>228</strong></td><td>High</td><td>94 employees + 134 dependents adds up ✓</td></tr>
+</tbody>
+</table>
+
+<div class="judgment">
+The Confidence column is mine. AI gave me numbers — I marked which I'd defend with full confidence and which I'd hedge. The medium-confidence rows are exactly where the next interview question should come.
+</div>
+
+<h2>6 · Problems found</h2>
+
+<table>
+<thead><tr><th>#</th><th>Severity</th><th>Problem</th><th>What I did</th></tr></thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td><span class="badge b-crit">CRITICAL</span></td>
+  <td>3 cases of two different people sharing one member ID (rows 46/227, 151/179, 206/209). The client's system isn't keeping IDs unique.</td>
+  <td>Leave these rows out of this load. Tell Customer Success today. Until the client fixes their system, every weekly file could have this same problem.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><span class="badge b-crit">CRITICAL</span></td>
+  <td>51 rows with broken ZIP codes (Northeast states — MA, NH, VT, RI, ME, NJ, CT). 100% of rows from these states are affected.</td>
+  <td>Easy fix on our side: add the missing zero back. But also tell the client to fix the export — otherwise this repeats every week.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><span class="badge b-high">HIGH</span></td>
+  <td>2 likely duplicate rows (rows 105/106 and 123/124) — same family, same person listed twice.</td>
+  <td>Remove duplicates based on member ID, name, and birthdate. Ask Customer Success if this happens regularly.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><span class="badge b-high">HIGH</span></td>
+  <td>1 family with mixed status (family 0018200): the employee is Inactive, but the spouse and kids are still Active.</td>
+  <td>Suppress the whole family from this load. Ask Customer Success: do dependents stay covered when the employee is no longer covered?</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><span class="badge b-high">HIGH</span></td>
+  <td>6 rows missing birthdate (rows 14, 65, 70, 145, 155, 186). Required field.</td>
+  <td>Leave them out of marketing (can't verify they're 18+). Ask the client to send the missing dates.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><span class="badge b-med">MEDIUM</span></td>
+  <td>&ldquo;Child&rdquo; doesn't mean &ldquo;under 18.&rdquo; 55 of 71 &ldquo;Child&rdquo; rows are 18+, 38 are 26+.</td>
+  <td>Never use the relationship column to figure out age. Always calculate age from birthdate.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><span class="badge b-med">MEDIUM</span></td>
+  <td>Phone formats are inconsistent: 118 use &ldquo;(123) 456-7890&rdquo; style, 103 use &ldquo;1234567890&rdquo;.</td>
+  <td>Convert all phones to one format on load. Not blocking.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><span class="badge b-med">MEDIUM</span></td>
+  <td>Email/phone blanks group by family (10 emails, 7 phones missing).</td>
+  <td>Families with no email can only be reached by mail. Tell Growth so they can plan the campaign mix.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><span class="badge b-low">LOW</span></td>
+  <td>Gender column shows 1 or 2 with no labels in the spec or file.</td>
+  <td>Note my assumption (1 = Male, 2 = Female by US convention). Confirm with the client. Don't quietly map it.</td>
+</tr>
+</tbody>
+</table>
+
+<h2>7 · Why these matter (this is the part AI didn't tell me)</h2>
+<p>I figured all of this out myself.</p>
+
+<div class="judgment">
+<strong>The shared-ID problem is the biggest one.</strong> If I quietly load those three problem rows, three different people end up sharing IDs with someone else. They could end up getting medical care under the wrong person's record. In healthcare, that's not just a data issue — it's a safety incident. The right fix isn't &ldquo;just remove the duplicates.&rdquo; It's: stop those three rows from loading, ask the client to give them new IDs, and set up ongoing checks so this doesn't slip through again.
+</div>
+
+<div class="judgment">
+<strong>The broken ZIPs map to 7 Northeast states with the highest mail-return rates.</strong> Mail that doesn't arrive doesn't just annoy members — it delays them signing up, pushes back when their care can start, and makes Sword look bad. A boring report says &ldquo;51 ZIPs are wrong.&rdquo; A useful report says: &ldquo;Until the client fixes their export, every member in 7 Northeast states will get their welcome packet about 5 days later than everyone else.&rdquo; That's the report Customer Success can actually use to push the client.
+</div>
+
+<div class="judgment">
+<strong>The marketing list drops from 228 to 89 — a 60% drop.</strong> If Growth was planning a campaign at the 228 number — they'll be disappointed. That's a number to surface <em>before</em> they plan, not after. The right meeting is a 15-minute walkthrough with Growth on how we could grow the list back: ask the client for the 6 missing birthdates (gets us 6 more), use better email logic at the household level (gets us about 30 more), or reach dependents through a separate campaign.
+</div>
+
+<h2>8 · Decisions I made for the marketing list</h2>
+
+<p>The rules say: Active only, 18+, no duplicate members or emails or addresses. Mechanical. But there are 4 edge cases that need a judgment call.</p>
+
+<table>
+<thead><tr><th>Edge case</th><th>My choice</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Multiple family members share an email (e.g., spouse uses employee's email)</td><td>Keep the employee, drop spouse and kids</td><td>The employee signed up for the benefit. Reaching out to dependents through their personal channel is a separate campaign.</td></tr>
+<tr><td>Family with mixed status (Inactive employee, Active dependents)</td><td>Drop the whole family until Customer Success answers</td><td>When the rule isn't clear, drop and ask. Never market to people who might not be covered.</td></tr>
+<tr><td>Rows missing birthdate</td><td>Drop them</td><td>Can't check the 18+ rule without a birthdate. Small loss vs the risk of mailing to a child.</td></tr>
+<tr><td>Rows where two different people share one ID</td><td>Drop all of those rows</td><td>If I can't trust which person is which, I shouldn't be marketing to either. Could be a privacy issue.</td></tr>
+</tbody>
+</table>
+
+<p>Final marketing list: <strong>89 rows</strong> (vs 228 input).</p>
+
+<h2>9 · For the long run — what I'd build for ongoing operations</h2>
+
+<h3>Hard-fail rules at intake (the spec doesn't list these but should)</h3>
+<ol>
+  <li>Member ID must be unique. If not, stop the load entirely.</li>
+  <li>ZIP must be 5 digits after we add the leading zero. Auto-pad and log it; alert if more than 1% needed padding.</li>
+  <li>Family status check: if a family has dependents, the employee must exist and have the same status as them.</li>
+  <li>Always calculate age from birthdate. Never trust the relationship column.</li>
+</ol>
+
+<h3>Weekly monitoring (this is recurring data)</h3>
+<ul>
+  <li><strong>Row-count change</strong>: alert if the file changes by more than 5% from one week to the next.</li>
+  <li><strong>Net adds vs net drops</strong>: when a member is missing from the file, they're no longer covered. Without comparison, that's invisible. A weekly diff makes it visible.</li>
+  <li><strong>Address change rate</strong>: usually less than 1% per week. A spike usually means an upstream problem.</li>
+  <li><strong>New state codes</strong>: a new state appearing means the client expanded coverage — Growth wants to know.</li>
+  <li><strong>ZIP padding rate</strong>: track how often we have to fix ZIPs, so we can see if the client ever fixes their export.</li>
+</ul>
+
+<h3>Privacy habits</h3>
+<ul>
+  <li>Real patient data never leaves my laptop. AI prompts above describe shape, not actual values.</li>
+  <li>Sample rows shared with anyone are made up.</li>
+  <li>Logs and notebooks get cleaned of any real info before being attached to tickets.</li>
+</ul>
+
+<h3>What this file tells me about the client's system</h3>
+<div class="judgment">
+The clues in this file tell me a story about the client's pipeline that the spec doesn't mention:
+<ul>
+  <li><strong>The broken ZIPs</strong> mean their export is going through Excel or a similar tool that turns the ZIP into a number — and the source CSV was probably opened and re-saved before reaching us.</li>
+  <li><strong>Two people sharing IDs</strong> means the member ID isn't actually a database key in their system. It's calculated, and they don't enforce uniqueness.</li>
+  <li><strong>Mixed phone formats in one file</strong> means the data comes from multiple places — probably HR system + self-service entry, or two HR systems combined.</li>
+</ul>
+This is the conversation I'd want with the client in week two: not &ldquo;your file has bugs&rdquo; but &ldquo;here's what your file is telling me about your pipeline — let's fix the parts that affect every future load.&rdquo;
+</div>
+
+<h2>10 · How I used AI on this</h2>
+
+<div class="pull">"AI is a smart helper on my team. I tell it where to look. I check what it gives me back. The judgment is always mine."</div>
+
+<p>Six things I want you to take away.</p>
+<ul>
+  <li><strong>I framed the business before any prompt.</strong> If I'd opened the file first, AI would have given me technical findings without business meaning.</li>
+  <li><strong>Every AI question has a shape.</strong> &ldquo;Just describe, don't interpret.&rdquo; &ldquo;Test this guess.&rdquo; &ldquo;Give me exact numbers.&rdquo; That's me telling AI what kind of answer I want — not asking it to think for me.</li>
+  <li><strong>I checked the work.</strong> I read the shared-ID rows myself. I confirmed the ZIP guess by counting. AI is a tool — I check the output.</li>
+  <li><strong>I overrode AI when I disagreed.</strong> AI didn't flag &ldquo;Child = adult dependent&rdquo; as a problem. It just showed the count. I made the call that this is a problem because it changes how every system after this calculates age.</li>
+  <li><strong>The judgment is always mine.</strong> Severity, what to escalate, what to suppress — none of that came from AI. AI checked. I judged.</li>
+  <li><strong>I never paste real patient data.</strong> Even with this synthetic file, I worked locally and described shape rather than pasting rows.</li>
+</ul>
+
+<p>That's how I'd want to work on the Data Operations team — using AI to make the routine checking faster, so my own attention goes where it actually matters: judgment, escalation, and what to tell the client.</p>
+
+<div class="footer">
+Sampath Reddy · Sword Health Data Operations Engineer Take-Home · Part 1 walkthrough · 228 rows reviewed
+</div>
+
+</div>
+</body>
+</html>

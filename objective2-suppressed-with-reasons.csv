@@ -1,0 +1,140 @@
+source_line,reason,mem_id,emp_id,first_name,last_name,emp_status,covered_relation,date_of_birth
+3,Duplicate email collapsed (kept line 2),0010001,0010000,Firstname2,Lastname100,Active,SP,6/15/1984
+4,Under 18 (age 14),0010002,0010000,Firstname3,Lastname100,Active,CH,6/15/2011
+8,Duplicate email collapsed (kept line 7),0010201,0010200,Firstname7,Lastname102,Active,SP,6/15/1982
+9,Under 18 (age 15),0010202,0010200,Firstname8,Lastname102,Active,CH,6/15/2010
+11,Duplicate address collapsed (kept line 10),0010400,0010400,Firstname10,Lastname104,Active,EM,6/15/1991
+12,Inactive status,0010500,0010500,Firstname11,Lastname105,Inactive,EM,6/15/1986
+13,Inactive status,0010501,0010500,Firstname12,Lastname105,Inactive,SP,6/15/1988
+14,Missing DOB — cannot age-gate,0010600,0010600,Firstname13,Lastname106,Active,EM,
+17,Duplicate email collapsed (kept line 16),0010701,0010700,Firstname16,Lastname107,Active,SP,6/15/1980
+18,Duplicate address collapsed (kept line 16),0010702,0010700,Firstname17,Lastname107,Active,CH,6/15/2004
+20,Duplicate address collapsed (kept line 19),0010801,0010800,Firstname19,Lastname108,Active,CH,6/15/2006
+22,Duplicate email collapsed (kept line 21),0010901,0010900,Firstname21,Lastname109,Active,SP,11/26/1970
+24,Duplicate email collapsed (kept line 23),0011001,0011000,Firstname23,Lastname110,Active,SP,10/7/1981
+26,Duplicate email collapsed (kept line 25),0011101,0011100,Firstname25,Lastname111,Active,SP,6/5/1983
+27,Duplicate email collapsed (kept line 25),0011102,0011100,Firstname26,Lastname111,Active,CH,4/22/2005
+28,Duplicate email collapsed (kept line 25),0011103,0011100,Firstname27,Lastname111,Active,CH,2/28/1975
+29,Duplicate email collapsed (kept line 25),0011104,0011100,Firstname28,Lastname111,Active,CH,4/12/1970
+32,Duplicate email collapsed (kept line 31),0011301,0011300,Firstname31,Lastname113,Active,SP,1/12/1971
+34,Duplicate email collapsed (kept line 33),0011401,0011400,Firstname33,Lastname114,Active,SP,1/1/1968
+36,Duplicate email collapsed (kept line 35),0011501,0011500,Firstname35,Lastname115,Active,SP,4/25/1998
+38,Duplicate email collapsed (kept line 37),0011601,0011600,Firstname37,Lastname116,Active,SP,6/8/1973
+39,Duplicate email collapsed (kept line 37),0011602,0011600,Firstname38,Lastname116,Active,CH,2/18/1990
+41,Duplicate email collapsed (kept line 40),0011701,0011700,Firstname40,Lastname117,Active,SP,12/14/1965
+43,Duplicate email collapsed (kept line 42),0011801,0011800,Firstname42,Lastname118,Active,SP,10/4/1976
+44,Duplicate email collapsed (kept line 42),0011802,0011800,Firstname43,Lastname118,Active,CH,3/4/1970
+45,Duplicate email collapsed (kept line 42),0011803,0011800,Firstname44,Lastname118,Active,CH,5/8/1999
+46,PK-collision (cross-family) — cannot trust identity,0011900,0011900,Firstname45,Lastname119,Active,EM,6/15/1968
+48,Duplicate email collapsed (kept line 47),0012001,0012000,Firstname47,Lastname120,Active,SP,1/2/1993
+50,Duplicate email collapsed (kept line 49),0012101,0012100,Firstname49,Lastname121,Active,SP,10/8/1979
+51,Duplicate email collapsed (kept line 49),0012102,0012100,Firstname50,Lastname121,Active,CH,10/15/1979
+54,Duplicate email collapsed (kept line 53),0012301,0012300,Firstname53,Lastname123,Active,SP,2/27/1995
+55,Duplicate email collapsed (kept line 53),0012302,0012300,Firstname54,Lastname123,Active,CH,7/25/1976
+56,Duplicate email collapsed (kept line 53),0012303,0012300,Firstname55,Lastname123,Active,CH,6/27/1975
+58,Duplicate email collapsed (kept line 57),0012401,0012400,Firstname57,Lastname124,Active,CH,10/5/1986
+63,Duplicate email collapsed (kept line 62),0012801,0012800,Firstname62,Lastname128,Active,CH,7/14/1992
+65,Missing DOB — cannot age-gate,0012901,0012900,Firstname64,Lastname129,Active,SP,
+67,Duplicate address collapsed (kept line 66),0013001,0013000,Firstname66,Lastname130,Active,SP,10/16/1985
+69,Under 18 (age 14),0013101,0013100,Firstname68,Lastname131,Active,CH,6/15/2011
+70,Missing DOB — cannot age-gate,0013200,0013200,Firstname69,Lastname132,Active,EM,
+74,Duplicate email collapsed (kept line 73),0013401,0013400,Firstname73,Lastname134,Active,SP,5/28/1969
+75,Under 18 (age 12),0013402,0013400,Firstname74,Lastname134,Active,CH,6/15/2013
+76,Duplicate email collapsed (kept line 73),0013403,0013400,Firstname75,Lastname134,Active,CH,10/7/1970
+77,Duplicate email collapsed (kept line 73),0013404,0013400,Firstname76,Lastname134,Active,CH,10/2/1996
+79,Duplicate email collapsed (kept line 78),0013501,0013500,Firstname78,Lastname135,Active,SP,1/3/1980
+80,Duplicate email collapsed (kept line 78),0013502,0013500,Firstname79,Lastname135,Active,CH,10/22/1985
+82,Duplicate email collapsed (kept line 81),0013601,0013600,Firstname81,Lastname136,Active,CH,3/15/1999
+84,Duplicate email collapsed (kept line 83),0013701,0013700,Firstname83,Lastname137,Active,SP,4/18/1979
+85,Duplicate email collapsed (kept line 83),0013702,0013700,Firstname84,Lastname137,Active,CH,3/21/1980
+86,Duplicate email collapsed (kept line 83),0013703,0013700,Firstname85,Lastname137,Active,CH,11/16/1975
+87,Duplicate email collapsed (kept line 83),0013704,0013700,Firstname86,Lastname137,Active,CH,3/12/1991
+89,Duplicate email collapsed (kept line 88),0013801,0013800,Firstname88,Lastname138,Active,SP,9/2/1999
+90,Duplicate email collapsed (kept line 88),0013802,0013800,Firstname89,Lastname138,Active,CH,4/8/1991
+91,Under 18 (age 13),0013803,0013800,Firstname90,Lastname138,Active,CH,6/15/2012
+93,Duplicate email collapsed (kept line 92),0013901,0013900,Firstname93,Lastname139,Active,CH,3/15/1969
+94,Duplicate email collapsed (kept line 92),0013902,0013900,Firstname94,Lastname139,Active,CH,1/13/1996
+95,Duplicate email collapsed (kept line 92),0013903,0013900,Firstname92,Lastname139,Active,SP,7/27/1981
+97,Duplicate email collapsed (kept line 96),0014001,0014000,Firstname96,Lastname140,Active,SP,11/24/1992
+98,Duplicate email collapsed (kept line 96),0014002,0014000,Firstname97,Lastname140,Active,CH,7/15/1996
+100,Duplicate email collapsed (kept line 99),0014101,0014100,Firstname99,Lastname141,Active,SP,4/5/1995
+101,Duplicate email collapsed (kept line 99),0014102,0014100,Firstname100,Lastname141,Active,CH,3/19/1989
+102,Duplicate email collapsed (kept line 99),0014103,0014100,Firstname101,Lastname141,Active,CH,10/19/1992
+103,Duplicate email collapsed (kept line 99),0014104,0014100,Firstname102,Lastname141,Active,CH,10/28/1997
+105,Duplicate email collapsed (kept line 104),0014201,0014200,Firstname104,Lastname142,Active,SP,11/26/1972
+106,Duplicate email collapsed (kept line 104),0014201,0014200,Firstname105,Lastname142,Active,CH,1/7/1987
+108,Duplicate email collapsed (kept line 107),0014301,0014300,Firstname107,Lastname143,Active,SP,9/11/1978
+109,Duplicate email collapsed (kept line 107),0014302,0014300,Firstname108,Lastname143,Active,CH,11/10/2002
+110,Duplicate email collapsed (kept line 107),0014303,0014300,Firstname109,Lastname143,Active,CH,3/13/1987
+112,Duplicate email collapsed (kept line 111),0014401,0014400,Firstname111,Lastname144,Active,SP,1/21/1968
+113,Duplicate email collapsed (kept line 111),0014402,0014400,Firstname112,Lastname144,Active,CH,11/8/1973
+115,Duplicate email collapsed (kept line 114),0014501,0014500,Firstname114,Lastname145,Active,SP,7/16/1978
+116,Duplicate email collapsed (kept line 114),0014502,0014500,Firstname115,Lastname145,Active,CH,6/24/1973
+118,Duplicate email collapsed (kept line 117),0014601,0014600,Firstname117,Lastname146,Active,SP,3/3/1972
+119,Under 18 (age 2),0014602,0014600,Firstname118,Lastname146,Active,CH,6/15/2023
+121,Duplicate email collapsed (kept line 120),0014701,0014700,Firstname120,Lastname147,Active,SP,2/4/1994
+123,Duplicate email collapsed (kept line 122),0014801,0014800,Firstname122,Lastname148,Active,SP,11/8/1971
+124,Duplicate email collapsed (kept line 122),0014801,0014800,Firstname123,Lastname148,Active,CH,12/12/1975
+126,Duplicate email collapsed (kept line 125),0014901,0014900,Firstname125,Lastname149,Active,SP,5/14/1993
+127,Under 18 (age 12),0014902,0014900,Firstname126,Lastname149,Active,CH,6/15/2013
+129,Under 18 (age 2),0015001,0015000,Firstname128,Lastname150,Active,CH,6/15/2023
+131,Duplicate email collapsed (kept line 130),0015101,0015100,Firstname130,Lastname151,Active,SP,11/12/1991
+132,Duplicate email collapsed (kept line 130),0015102,0015100,Firstname131,Lastname151,Active,CH,1/1/1977
+134,Duplicate email collapsed (kept line 133),0015201,0015200,Firstname133,Lastname152,Active,SP,4/11/1995
+136,Under 18 (age 12),0015301,0015300,Firstname135,Lastname153,Active,CH,6/15/2013
+138,Duplicate email collapsed (kept line 137),0015401,0015400,Firstname137,Lastname154,Active,SP,7/25/1984
+140,Duplicate email collapsed (kept line 139),0015501,0015500,Firstname139,Lastname155,Active,CH,3/25/1992
+142,Duplicate email collapsed (kept line 141),0015601,0015600,Firstname141,Lastname156,Active,SP,4/20/1981
+143,Duplicate email collapsed (kept line 141),0015602,0015600,Firstname142,Lastname156,Active,CH,7/8/1982
+144,Under 18 (age 6),0015603,0015600,Firstname143,Lastname156,Active,CH,6/15/2019
+145,Missing DOB — cannot age-gate,0015604,0015600,Firstname144,Lastname156,Active,CH,
+147,Duplicate email collapsed (kept line 146),0015701,0015700,Firstname146,Lastname157,Active,SP,2/23/1988
+149,Duplicate email collapsed (kept line 148),0015801,0015800,Firstname149,Lastname158,Active,CH,12/17/1994
+150,Duplicate email collapsed (kept line 148),0015802,0015800,Firstname148,Lastname158,Active,SP,12/5/1966
+151,PK-collision (cross-family) — cannot trust identity,0015900,0015900,Firstname150,Lastname159,Active,EM,2/10/1984
+154,Duplicate email collapsed (kept line 153),0016001,0016000,Firstname153,Lastname160,Active,SP,7/19/1963
+155,Missing DOB — cannot age-gate,0016100,0016100,Firstname154,Lastname161,Active,EM,
+159,Under 18 (age 2),0016401,0016400,Firstname159,Lastname164,Active,CH,6/15/2023
+160,Duplicate email collapsed (kept line 158),0016402,0016400,Firstname158,Lastname164,Active,SP,1/13/1964
+162,Duplicate email collapsed (kept line 161),0016501,0016500,Firstname161,Lastname165,Active,SP,6/18/1983
+163,Duplicate email collapsed (kept line 161),0016502,0016500,Firstname162,Lastname165,Active,CH,5/12/1969
+166,Duplicate email collapsed (kept line 165),0016701,0016700,Firstname165,Lastname167,Active,SP,9/1/1966
+167,Duplicate email collapsed (kept line 165),0016702,0016700,Firstname166,Lastname167,Active,CH,6/27/1967
+170,Duplicate email collapsed (kept line 169),0016901,0016900,Firstname169,Lastname169,Active,SP,2/9/1969
+171,Under 18 (age 9),0016902,0016900,Firstname170,Lastname169,Active,CH,6/15/2016
+173,Duplicate email collapsed (kept line 172),0017001,0017000,Firstname172,Lastname170,Active,SP,7/19/1992
+174,Duplicate email collapsed (kept line 172),0017002,0017000,Firstname173,Lastname170,Active,CH,7/20/1995
+175,Duplicate email collapsed (kept line 172),0017003,0017000,Firstname174,Lastname170,Active,CH,3/2/1970
+178,Duplicate email collapsed (kept line 177),0017201,0017200,Firstname177,Lastname172,Active,SP,6/4/1963
+179,PK-collision (cross-family) — cannot trust identity,0015900,0017200,Firstname178,Lastname172,Active,CH,1/12/2006
+180,Duplicate email collapsed (kept line 177),0017203,0017200,Firstname179,Lastname172,Active,CH,6/21/1976
+182,Duplicate email collapsed (kept line 181),0017301,0017300,Firstname181,Lastname173,Active,SP,5/2/1971
+183,Under 18 (age 8),0017302,0017300,Firstname182,Lastname173,Active,CH,6/15/2017
+186,Missing DOB — cannot age-gate,0017600,0017600,Firstname185,Lastname176,Active,EM,
+192,Duplicate email collapsed (kept line 191),0018001,0018000,Firstname191,Lastname180,Active,SP,2/22/1991
+193,Duplicate email collapsed (kept line 191),0018002,0018000,Firstname192,Lastname180,Active,CH,11/11/1983
+195,Duplicate address collapsed (kept line 194),0018101,0018100,Firstname194,Lastname181,Active,SP,9/17/1986
+196,Duplicate address collapsed (kept line 194),0018102,0018100,Firstname195,Lastname181,Active,CH,2/19/2001
+197,Duplicate address collapsed (kept line 194),0018103,0018100,Firstname196,Lastname181,Active,CH,1/26/1980
+198,"Status-mismatched family (Inactive EM, Active deps) — pending CS clarification",0018200,0018200,Firstname197,Lastname182,Inactive,EM,3/9/1966
+199,"Status-mismatched family (Inactive EM, Active deps) — pending CS clarification",0018201,0018200,Firstname198,Lastname182,Active,SP,2/28/1993
+200,"Status-mismatched family (Inactive EM, Active deps) — pending CS clarification",0018202,0018200,Firstname199,Lastname182,Active,CH,6/15/2010
+201,"Status-mismatched family (Inactive EM, Active deps) — pending CS clarification",0018203,0018200,Firstname200,Lastname182,Active,CH,10/28/1969
+203,Duplicate email collapsed (kept line 202),0018301,0018300,Firstname202,Lastname183,Active,SP,9/28/1984
+204,Under 18 (age 12),0018302,0018300,Firstname203,Lastname183,Active,CH,6/15/2013
+205,Duplicate email collapsed (kept line 202),0018303,0018300,Firstname204,Lastname183,Active,CH,2/4/1967
+206,PK-collision (cross-family) — cannot trust identity,0018400,0018400,Firstname205,Lastname184,Active,EM,5/5/1993
+208,Duplicate email collapsed (kept line 207),0018501,0018500,Firstname207,Lastname185,Active,SP,12/7/1976
+209,PK-collision (cross-family) — cannot trust identity,0018400,0018500,Firstname208,Lastname185,Active,CH,1/16/2005
+210,Duplicate email collapsed (kept line 207),0018503,0018500,Firstname209,Lastname185,Active,CH,5/1/1997
+212,Duplicate email collapsed (kept line 211),0018601,0018600,Firstname211,Lastname186,Active,SP,5/23/1990
+213,Duplicate email collapsed (kept line 211),0018602,0018600,Firstname212,Lastname186,Active,CH,2/5/1982
+216,Duplicate email collapsed (kept line 215),0018801,0018800,Firstname215,Lastname188,Active,SP,7/1/1984
+218,Duplicate email collapsed (kept line 217),0018901,0018900,Firstname217,Lastname189,Active,SP,3/7/1979
+220,Duplicate email collapsed (kept line 219),0019001,0019000,Firstname219,Lastname190,Active,CH,8/17/1974
+222,Duplicate email collapsed (kept line 221),0019101,0019100,Firstname221,Lastname191,Active,SP,8/17/1984
+224,Duplicate email collapsed (kept line 223),0019201,0019200,Firstname223,Lastname192,Active,SP,10/14/1965
+225,Duplicate email collapsed (kept line 223),0019202,0019200,Firstname224,Lastname192,Active,CH,6/5/1992
+227,PK-collision (cross-family) — cannot trust identity,0011900,0019300,Firstname226,Lastname193,Active,SP,11/25/1980
+228,Duplicate email collapsed (kept line 226),0019302,0019300,Firstname227,Lastname193,Active,CH,5/11/1993
+229,Duplicate email collapsed (kept line 226),0019303,0019300,Firstname228,Lastname193,Active,CH,4/5/1998

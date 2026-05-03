@@ -1,0 +1,2598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Notes on Eligibility · Sword Health · Sampath Reddy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=DM+Sans:opsz,wght@9..40,300..900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   FIELD NOTES ON ELIGIBILITY
+   A walkthrough for Sword Health's Data Operations panel
+   Editorial / surgical-precision aesthetic
+   ============================================================ */
+
+:root {
+  /* Core palette */
+  --ink:        #0A0E1A;
+  --ink-2:      #1A2138;
+  --paper:      #F5F1E8;
+  --paper-2:    #EDE7D8;
+  --paper-3:    #E2DBC6;
+  --cream:      #FAF6EB;
+  --navy:       #0B2240;
+  --navy-deep:  #050D1F;
+  --navy-soft:  #122E55;
+  --teal:       #0FA3A3;
+  --teal-bright:#14E5E5;
+  --teal-deep:  #0A7A7A;
+  --coral:      #FF6B58;
+  --coral-soft: #FFD4CC;
+  --gold:       #C99238;
+  --silver:     #8A8472;
+  --line:       #DDD5BF;
+  --line-dark:  #2A3050;
+  --crit:       #C8392E;
+  --high:       #C66B16;
+  --med:        #9B8013;
+
+  /* Typography */
+  --serif: "Fraunces", "Iowan Old Style", "Charter", Georgia, serif;
+  --sans:  "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono:  "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Motion */
+  --ease-out:    cubic-bezier(.16, 1, .3, 1);
+  --ease-soft:   cubic-bezier(.22, .61, .36, 1);
+  --ease-spring: cubic-bezier(.25, .8, .25, 1.2);
+
+  /* Shadow */
+  --sh-1: 0 1px 2px rgba(11,34,64,.05), 0 1px 1px rgba(11,34,64,.04);
+  --sh-2: 0 8px 28px rgba(11,34,64,.08), 0 2px 6px rgba(11,34,64,.04);
+  --sh-3: 0 24px 64px rgba(11,34,64,.14), 0 4px 12px rgba(11,34,64,.06);
+  --sh-glow: 0 0 60px rgba(20,229,229,.18);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.65;
+  font-feature-settings: "ss01" 1, "ss02" 1, "kern" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+a { color: inherit; }
+::selection { background: var(--teal); color: var(--cream); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--paper-2); }
+::-webkit-scrollbar-thumb { background: var(--silver); border-radius: 4px; }
+
+/* ============================================================
+   PAPER GRAIN + AMBIENT TEXTURE
+   ============================================================ */
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 1;
+  opacity: .4;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.05  0 0 0 0 0.06  0 0 0 0 0.1  0 0 0 .08 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+
+/* ============================================================
+   SCROLL PROGRESS + CHAPTER RAIL
+   ============================================================ */
+.progress-rail {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px;
+  background: rgba(11,34,64,.08); z-index: 100;
+}
+.progress-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--coral), var(--teal-bright), var(--teal));
+  transition: width 60ms linear;
+}
+
+/* Vertical chapter rail */
+.chapter-rail {
+  position: fixed;
+  left: 32px; top: 50%; transform: translateY(-50%);
+  z-index: 60; opacity: 0;
+  transition: opacity .6s var(--ease-out);
+  pointer-events: none;
+}
+.chapter-rail.show { opacity: 1; pointer-events: auto; }
+.chapter-rail ol {
+  list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: 14px;
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: .14em;
+  color: var(--silver);
+  text-transform: uppercase;
+}
+.chapter-rail a {
+  display: flex; align-items: center; gap: 12px;
+  text-decoration: none;
+  padding: 4px 0;
+  transition: color .3s var(--ease-out);
+}
+.chapter-rail a:hover { color: var(--ink); }
+.chapter-rail .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--silver);
+  transition: all .3s var(--ease-out);
+  flex-shrink: 0;
+}
+.chapter-rail a.active { color: var(--ink); }
+.chapter-rail a.active .dot {
+  background: var(--coral);
+  width: 10px; height: 10px;
+  box-shadow: 0 0 0 4px rgba(255,107,88,.18);
+}
+.chapter-rail .label {
+  opacity: 0;
+  transition: opacity .3s var(--ease-out);
+  white-space: nowrap;
+}
+.chapter-rail:hover .label,
+.chapter-rail a.active .label { opacity: 1; }
+
+/* ============================================================
+   TOP BAR (top of every section, masthead style)
+   ============================================================ */
+.masthead {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 50;
+  padding: 18px 36px;
+  display: flex; align-items: center; gap: 16px;
+  font-family: var(--mono);
+  font-size: 11px; letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(11,34,64,.5);
+  background: linear-gradient(180deg, var(--paper) 0%, rgba(245,241,232,0) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all .4s var(--ease-out);
+}
+.masthead.dark {
+  color: rgba(255,255,255,.5);
+  background: linear-gradient(180deg, var(--navy-deep) 0%, rgba(5,13,31,0) 100%);
+}
+.masthead .mark {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 600; color: inherit;
+}
+.masthead .mark-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--teal-bright) 0%, var(--coral) 100%);
+  box-shadow: 0 0 12px rgba(20,229,229,.5);
+  animation: heartbeat 2.4s ease-in-out infinite;
+}
+@keyframes heartbeat {
+  0%, 70%, 100% { transform: scale(1); }
+  20% { transform: scale(1.15); }
+  35% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+.masthead .meta { margin-left: auto; }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  background: var(--navy-deep);
+  color: var(--cream);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  justify-content: flex-end;
+  padding: 120px 36px 80px;
+}
+
+/* Animated gradient orbs */
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: .4;
+  pointer-events: none;
+  animation: float 24s ease-in-out infinite;
+}
+.hero-orb.one {
+  width: 720px; height: 720px;
+  background: radial-gradient(circle, var(--teal-bright) 0%, transparent 70%);
+  top: -200px; left: -200px;
+}
+.hero-orb.two {
+  width: 640px; height: 640px;
+  background: radial-gradient(circle, var(--coral) 0%, transparent 70%);
+  bottom: -300px; right: -150px;
+  animation-delay: -12s;
+  opacity: .35;
+}
+.hero-orb.three {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, var(--gold) 0%, transparent 70%);
+  top: 30%; right: 20%;
+  animation-delay: -6s;
+  opacity: .15;
+}
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(40px, -60px) scale(1.08); }
+  66% { transform: translate(-30px, 40px) scale(.95); }
+}
+
+/* Mouse-follow spotlight */
+.hero-spot {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(20,229,229,.08) 0%, transparent 50%);
+  transition: opacity .3s;
+}
+
+/* Hero grid */
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black, transparent);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black, transparent);
+}
+
+/* ECG line decoration */
+.ecg-line {
+  position: absolute; left: 0; right: 0; bottom: 32%;
+  height: 60px;
+  pointer-events: none;
+  opacity: .25;
+}
+.ecg-line svg { width: 100%; height: 100%; }
+.ecg-line path {
+  stroke: var(--teal-bright);
+  stroke-width: 1.5;
+  fill: none;
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: ecg 8s linear infinite;
+}
+@keyframes ecg {
+  0%   { stroke-dashoffset: 1200; }
+  100% { stroke-dashoffset: -1200; }
+}
+
+.hero-inner {
+  position: relative; z-index: 2;
+  max-width: 1280px; width: 100%; margin: 0 auto;
+}
+
+.kicker {
+  display: inline-flex; align-items: center; gap: 14px;
+  font-family: var(--mono);
+  font-size: 11px; letter-spacing: .26em; text-transform: uppercase;
+  color: var(--teal-bright);
+  margin-bottom: 48px;
+  font-weight: 500;
+}
+.kicker .pulse {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--teal-bright);
+  position: relative;
+  flex-shrink: 0;
+}
+.kicker .pulse::before {
+  content: ""; position: absolute; inset: -4px;
+  border-radius: 50%;
+  border: 1px solid var(--teal-bright);
+  animation: ripple 2s ease-out infinite;
+}
+@keyframes ripple {
+  0% { transform: scale(.8); opacity: 1; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.kicker .divider {
+  width: 32px; height: 1px; background: rgba(20,229,229,.4);
+}
+
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(56px, 10vw, 152px);
+  line-height: .92;
+  font-weight: 380;
+  letter-spacing: -.045em;
+  margin: 0 0 40px;
+  font-variation-settings: "opsz" 144, "SOFT" 50;
+  max-width: 1100px;
+}
+.hero h1 .italic {
+  font-style: italic;
+  font-weight: 320;
+  font-variation-settings: "opsz" 144, "SOFT" 100;
+  background: linear-gradient(115deg, var(--teal-bright) 0%, var(--coral) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  position: relative;
+}
+.hero h1 .ampersand {
+  font-style: italic; font-weight: 280;
+  color: var(--coral);
+  font-size: 1.1em;
+  display: inline-block;
+  transform: translateY(.05em);
+  font-variation-settings: "opsz" 144;
+}
+
+.hero-sub {
+  font-family: var(--sans);
+  font-size: clamp(17px, 1.6vw, 22px);
+  line-height: 1.5;
+  max-width: 640px;
+  color: rgba(245,241,232,.72);
+  margin: 0 0 64px;
+  font-weight: 380;
+}
+
+/* Hero number stat — gigantic, takes up half the screen */
+.hero-keystat {
+  position: absolute;
+  right: 36px; top: 18%;
+  text-align: right;
+  font-family: var(--serif);
+  font-style: italic;
+  z-index: 1;
+  pointer-events: none;
+}
+.hero-keystat .num {
+  font-size: clamp(120px, 22vw, 320px);
+  line-height: .85;
+  font-weight: 280;
+  letter-spacing: -.04em;
+  background: linear-gradient(160deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.0) 60%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-variation-settings: "opsz" 144;
+}
+
+.hero-cta {
+  display: flex; gap: 18px; flex-wrap: wrap; align-items: center;
+  margin-bottom: 64px;
+  position: relative; z-index: 3;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 16px 26px; border-radius: 0;
+  font-family: var(--sans);
+  font-weight: 500; font-size: 14px;
+  letter-spacing: .02em;
+  text-decoration: none;
+  border: 1px solid;
+  transition: all .4s var(--ease-out);
+  position: relative; overflow: hidden;
+}
+.btn-primary {
+  background: var(--cream); color: var(--navy-deep);
+  border-color: var(--cream);
+}
+.btn-primary:hover {
+  background: var(--coral); color: var(--cream);
+  border-color: var(--coral);
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px rgba(255,107,88,.3);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--cream);
+  border-color: rgba(245,241,232,.25);
+}
+.btn-ghost:hover {
+  background: rgba(245,241,232,.08);
+  border-color: var(--cream);
+  transform: translateY(-2px);
+}
+.btn .arrow { transition: transform .4s var(--ease-spring); }
+.btn:hover .arrow { transform: translateX(4px); }
+
+/* Hero bottom strip — animated stat row */
+.hero-strip {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin-top: 60px;
+  padding-top: 40px;
+  border-top: 1px solid rgba(245,241,232,.12);
+}
+.hero-stat {
+  padding: 0 28px 0 0;
+  border-right: 1px solid rgba(245,241,232,.08);
+}
+.hero-stat:last-child { border-right: 0; }
+.hero-stat .lbl {
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(245,241,232,.5);
+  margin-bottom: 12px;
+}
+.hero-stat .val {
+  font-family: var(--serif);
+  font-size: clamp(36px, 4vw, 60px);
+  font-weight: 320; line-height: 1;
+  letter-spacing: -.03em;
+  color: var(--cream);
+  font-variant-numeric: tabular-nums;
+  display: flex; align-items: baseline; gap: 10px;
+}
+.hero-stat .val em {
+  font-style: italic;
+  font-weight: 280;
+  color: var(--teal-bright);
+  font-size: .55em;
+  letter-spacing: 0;
+}
+
+.scroll-cue {
+  position: absolute; left: 50%; bottom: 28px;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: .26em;
+  text-transform: uppercase;
+  color: rgba(245,241,232,.4);
+  z-index: 4;
+}
+.scroll-cue::after {
+  content: ""; width: 1px; height: 36px;
+  background: linear-gradient(180deg, rgba(245,241,232,.4), transparent);
+  animation: scroll-line 2.4s ease-in-out infinite;
+}
+@keyframes scroll-line {
+  0%   { transform: scaleY(0); transform-origin: top; }
+  50%  { transform: scaleY(1); transform-origin: top; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* ============================================================
+   GENERAL SECTION CHROME
+   ============================================================ */
+section { position: relative; z-index: 2; }
+.wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 140px 36px;
+}
+.wrap-narrow {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 140px 36px;
+}
+
+.section-num {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--coral);
+  letter-spacing: .04em;
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 14px;
+}
+.section-num::after {
+  content: ""; flex: 1; max-width: 80px; height: 1px;
+  background: var(--line);
+}
+
+.section-num.dark { color: var(--coral); }
+.section-num.dark::after { background: rgba(255,255,255,.18); }
+
+h2.section-h {
+  font-family: var(--serif);
+  font-size: clamp(36px, 5vw, 68px);
+  line-height: 1.02;
+  font-weight: 360;
+  letter-spacing: -.025em;
+  margin: 0 0 28px;
+  font-variation-settings: "opsz" 100;
+  max-width: 900px;
+}
+h2.section-h .italic {
+  font-style: italic;
+  font-weight: 340;
+  color: var(--coral);
+  font-variation-settings: "opsz" 100, "SOFT" 80;
+}
+
+.lede {
+  font-family: var(--sans);
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 680px;
+  margin: 0 0 56px;
+  font-weight: 400;
+}
+
+p { margin: 0 0 16px; }
+ul, ol { padding-left: 22px; margin: 0 0 16px; }
+li { margin: 6px 0; }
+code {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: rgba(11,34,64,.06);
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+strong { font-weight: 600; }
+em { font-style: italic; }
+
+/* Reveal animations */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity .9s var(--ease-out), transform .9s var(--ease-out);
+}
+.reveal.in { opacity: 1; transform: translateY(0); }
+
+.reveal-stagger > * {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .8s var(--ease-out), transform .8s var(--ease-out);
+}
+.reveal-stagger.in > *:nth-child(1) { transition-delay: 0ms; }
+.reveal-stagger.in > *:nth-child(2) { transition-delay: 100ms; }
+.reveal-stagger.in > *:nth-child(3) { transition-delay: 200ms; }
+.reveal-stagger.in > *:nth-child(4) { transition-delay: 300ms; }
+.reveal-stagger.in > *:nth-child(5) { transition-delay: 400ms; }
+.reveal-stagger.in > *:nth-child(6) { transition-delay: 500ms; }
+.reveal-stagger.in > *:nth-child(7) { transition-delay: 600ms; }
+.reveal-stagger.in > *:nth-child(8) { transition-delay: 700ms; }
+.reveal-stagger.in > *:nth-child(9) { transition-delay: 800ms; }
+.reveal-stagger.in > * { opacity: 1; transform: translateY(0); }
+
+/* Scanning line that travels into a section */
+.scan-line {
+  position: absolute; left: 0; right: 0; top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--coral) 30%, var(--teal-bright) 70%, transparent 100%);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 1.6s var(--ease-out);
+}
+.scan-line.in { transform: scaleX(1); }
+
+/* ============================================================
+   DARK SECTIONS
+   ============================================================ */
+.section-dark {
+  background: var(--navy-deep);
+  color: var(--cream);
+  position: relative;
+  overflow: hidden;
+}
+.section-dark::before {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 60% 40% at 50% 30%, black, transparent);
+  -webkit-mask-image: radial-gradient(ellipse 60% 40% at 50% 30%, black, transparent);
+}
+.section-dark h2.section-h { color: var(--cream); }
+.section-dark .lede { color: rgba(245,241,232,.72); }
+
+/* ============================================================
+   METHODOLOGY: 4-step horizontal timeline
+   ============================================================ */
+.method-line {
+  position: relative;
+  margin: 60px 0 0;
+}
+.method-line::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 28px;
+  height: 1px;
+  background: var(--line);
+}
+.method-line::after {
+  content: "";
+  position: absolute; left: 0; top: 28px;
+  height: 1px; width: 0;
+  background: linear-gradient(90deg, var(--coral), var(--teal));
+  transition: width 2s var(--ease-out);
+}
+.method-line.in::after { width: 100%; }
+
+.method-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  position: relative; z-index: 2;
+}
+.method-step .num-circle {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 24px;
+  position: relative;
+  transition: all .4s var(--ease-out);
+}
+.method-step:hover .num-circle {
+  background: var(--ink);
+  color: var(--cream);
+  transform: scale(1.05);
+}
+.method-step .num-circle::before {
+  content: ""; position: absolute; inset: -6px;
+  border-radius: 50%;
+  border: 1px solid var(--coral);
+  opacity: 0;
+  transition: opacity .4s, transform .4s;
+}
+.method-step:hover .num-circle::before {
+  opacity: .5;
+  transform: scale(1.2);
+}
+.method-step h3 {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0 0 12px;
+  letter-spacing: -.01em;
+}
+.method-step p {
+  font-size: 14.5px;
+  color: var(--silver);
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* ============================================================
+   THREE-CARD QUESTION LAYOUT
+   ============================================================ */
+.qcards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 12px;
+}
+.qcard {
+  position: relative;
+  padding: 36px 32px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  transition: all .5s var(--ease-out);
+  overflow: hidden;
+}
+.qcard::before {
+  content: "";
+  position: absolute; left: 0; top: 0;
+  width: 100%; height: 3px;
+  background: var(--coral);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .6s var(--ease-out);
+}
+.qcard:nth-child(2)::before { background: var(--teal); }
+.qcard:nth-child(3)::before { background: var(--gold); }
+.qcard:hover { transform: translateY(-6px); box-shadow: var(--sh-2); }
+.qcard:hover::before { transform: scaleX(1); }
+
+.qcard .qmark {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 64px;
+  line-height: 1;
+  color: var(--coral);
+  font-weight: 320;
+  margin-bottom: 16px;
+  display: block;
+  font-variation-settings: "opsz" 100;
+}
+.qcard:nth-child(2) .qmark { color: var(--teal); }
+.qcard:nth-child(3) .qmark { color: var(--gold); }
+.qcard h4 {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.25;
+  margin: 0 0 16px;
+  letter-spacing: -.005em;
+}
+.qcard p {
+  font-size: 15px;
+  color: var(--ink-2);
+  line-height: 1.6;
+  margin: 0 0 12px;
+}
+.qcard p:last-child { margin-bottom: 0; }
+
+/* ============================================================
+   PROMPT / AI / JUDGMENT (the editorial triptych)
+   ============================================================ */
+.triptych {
+  display: grid;
+  gap: 18px;
+  margin: 32px 0 12px;
+}
+.lane {
+  position: relative;
+  padding: 28px 32px;
+  border: 1px solid;
+  font-size: 15px;
+}
+.lane-tag {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: .2em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+.lane-tag::before {
+  content: ""; width: 18px; height: 1px;
+  background: currentColor;
+}
+
+/* Prompt — terminal styled */
+.lane-prompt {
+  background: #0A1326;
+  color: #C4F0E2;
+  border-color: #1B2D4F;
+  position: relative;
+}
+.lane-prompt .term-bar {
+  display: flex; align-items: center; gap: 8px;
+  margin: -12px -16px 18px;
+  padding: 0 4px;
+}
+.lane-prompt .term-bar .dot {
+  width: 11px; height: 11px; border-radius: 50%;
+}
+.lane-prompt .term-bar .dot:nth-child(1) { background: #FF5F57; }
+.lane-prompt .term-bar .dot:nth-child(2) { background: #FFBD2E; }
+.lane-prompt .term-bar .dot:nth-child(3) { background: #28CA42; }
+.lane-prompt .term-bar .title {
+  margin-left: 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: rgba(196,240,226,.5);
+  letter-spacing: .08em;
+}
+.lane-prompt .lane-tag { color: rgba(196,240,226,.5); }
+.lane-prompt pre {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  color: #DCEFE5;
+  font-weight: 400;
+}
+.lane-prompt .com { color: #6E8AB0; font-style: italic; }
+.lane-prompt .key { color: #FF9F8A; }
+.lane-prompt .num { color: var(--teal-bright); }
+
+/* AI response */
+.lane-ai {
+  background: var(--cream);
+  border-color: var(--line);
+  color: var(--ink);
+  box-shadow: var(--sh-1);
+}
+.lane-ai .lane-tag { color: var(--gold); }
+.lane-ai pre {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  color: var(--ink-2);
+}
+
+/* Judgment */
+.lane-judge {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-soft) 100%);
+  color: var(--cream);
+  border: none;
+  position: relative;
+  overflow: hidden;
+}
+.lane-judge::before {
+  content: "";
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--teal-bright), var(--coral));
+}
+.lane-judge::after {
+  content: "”";
+  position: absolute; right: 28px; bottom: -20px;
+  font-family: var(--serif);
+  font-size: 240px; line-height: 1;
+  color: rgba(255,255,255,.04);
+  font-style: italic;
+  pointer-events: none;
+}
+.lane-judge .lane-tag { color: var(--teal-bright); }
+.lane-judge p {
+  font-family: var(--sans);
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: rgba(245,241,232,.92);
+  margin: 0 0 14px;
+  position: relative; z-index: 2;
+}
+.lane-judge p:last-child { margin-bottom: 0; }
+.lane-judge strong { color: var(--cream); font-weight: 600; }
+.lane-judge ul li { color: rgba(245,241,232,.88); }
+.lane-judge code {
+  background: rgba(20,229,229,.12);
+  color: var(--teal-bright);
+  font-size: 13px;
+}
+
+/* Substep header */
+.substep {
+  display: flex; align-items: baseline; gap: 18px;
+  margin: 80px 0 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.section-dark .substep { border-bottom-color: rgba(255,255,255,.12); }
+.substep:first-child { margin-top: 16px; }
+.substep .ix {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 32px;
+  font-weight: 400;
+  color: var(--coral);
+  font-variation-settings: "opsz" 100;
+  flex-shrink: 0;
+}
+.substep h3 {
+  font-family: var(--serif);
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 380;
+  line-height: 1.2;
+  margin: 0;
+  letter-spacing: -.015em;
+}
+.section-dark .substep h3 { color: var(--cream); }
+.substep h3 em {
+  font-style: italic; color: var(--teal-bright);
+  font-weight: 340;
+}
+
+/* ============================================================
+   STAT GRID with animated counters
+   ============================================================ */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin: 40px 0;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.stat-cell {
+  padding: 32px 28px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--cream);
+  position: relative;
+  transition: all .4s var(--ease-out);
+}
+.stat-cell:hover { background: var(--paper-2); }
+.stat-cell .lbl {
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--silver);
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+.stat-cell .val {
+  font-family: var(--serif);
+  font-size: 56px;
+  font-weight: 360;
+  line-height: 1;
+  letter-spacing: -.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 8px;
+}
+.stat-cell .note {
+  font-size: 13px; color: var(--silver);
+  line-height: 1.5;
+  margin-top: 12px;
+}
+.stat-cell .conf {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: .14em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 2px;
+  margin-top: 14px;
+  font-weight: 600;
+}
+.conf-h { background: rgba(15,163,163,.12); color: var(--teal-deep); }
+.conf-m { background: rgba(201,146,56,.16); color: var(--gold); }
+
+.stat-cell.featured {
+  background: linear-gradient(135deg, var(--coral) 0%, #FF8C7A 100%);
+  color: var(--cream);
+  grid-column: span 2;
+}
+.stat-cell.featured .lbl { color: rgba(245,241,232,.7); }
+.stat-cell.featured .val {
+  color: var(--cream);
+  font-size: 96px;
+  font-style: italic;
+  font-variation-settings: "opsz" 144, "SOFT" 100;
+}
+.stat-cell.featured .note { color: rgba(245,241,232,.85); }
+
+.stat-cell.dark {
+  background: var(--ink);
+  color: var(--cream);
+}
+.stat-cell.dark .lbl { color: rgba(245,241,232,.5); }
+.stat-cell.dark .val { color: var(--cream); }
+.stat-cell.dark .note { color: rgba(245,241,232,.7); }
+
+/* ============================================================
+   ISSUES — long horizontal cards
+   ============================================================ */
+.issues {
+  display: grid;
+  gap: 14px;
+  margin-top: 8px;
+}
+.issue {
+  display: grid;
+  grid-template-columns: 60px 140px 1fr 1.2fr;
+  gap: 24px;
+  align-items: flex-start;
+  padding: 28px 32px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  transition: all .4s var(--ease-out);
+  position: relative;
+  overflow: hidden;
+}
+.issue::after {
+  content: "";
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--silver);
+  transition: width .4s var(--ease-out);
+}
+.issue:hover {
+  transform: translateX(4px);
+  box-shadow: var(--sh-2);
+}
+.issue:hover::after { width: 6px; }
+.issue.crit::after { background: var(--crit); }
+.issue.high::after { background: var(--high); }
+.issue.med::after { background: var(--med); }
+.issue.low::after { background: var(--silver); }
+
+.issue .ix {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 32px;
+  font-weight: 320;
+  color: var(--silver);
+  line-height: 1;
+  font-variation-settings: "opsz" 100;
+}
+.badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: .16em;
+  text-transform: uppercase;
+  padding: 6px 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.b-crit { background: var(--crit); color: var(--cream); }
+.b-high { background: var(--high); color: var(--cream); }
+.b-med  { background: var(--med); color: var(--cream); }
+.b-low  { background: var(--silver); color: var(--cream); }
+
+.issue .what {
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.issue .what strong { font-weight: 600; }
+.issue .decision {
+  font-family: var(--sans);
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  border-left: 2px solid var(--teal);
+  padding-left: 18px;
+  position: relative;
+}
+.issue .decision::before {
+  content: "MY CALL";
+  display: block;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .2em;
+  color: var(--teal-deep);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+/* ============================================================
+   IMPACT QUOTES — magazine pull-quote treatment
+   ============================================================ */
+.impact-stack {
+  display: grid;
+  gap: 32px;
+  margin-top: 40px;
+}
+.impact {
+  position: relative;
+  padding: 56px 64px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  transition: all .4s var(--ease-out);
+}
+.impact:hover { box-shadow: var(--sh-2); }
+.impact::before {
+  content: "";
+  position: absolute; left: 0; top: 28px; bottom: 28px;
+  width: 4px;
+}
+.impact:nth-child(1)::before {
+  background: linear-gradient(180deg, var(--crit), #E45347);
+}
+.impact:nth-child(2)::before {
+  background: linear-gradient(180deg, var(--coral), var(--high));
+}
+.impact:nth-child(3)::before {
+  background: linear-gradient(180deg, var(--teal), var(--teal-deep));
+}
+
+.impact .label {
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: .22em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: var(--coral);
+}
+.impact:nth-child(2) .label { color: var(--high); }
+.impact:nth-child(3) .label { color: var(--teal); }
+
+.impact h4 {
+  font-family: var(--serif);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 380;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  margin: 0 0 24px;
+  font-variation-settings: "opsz" 100;
+}
+.impact h4 em { font-style: italic; color: var(--coral); }
+.impact:nth-child(2) h4 em { color: var(--high); }
+.impact:nth-child(3) h4 em { color: var(--teal); }
+
+.impact p {
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  max-width: 640px;
+}
+.impact .footnote {
+  font-family: var(--mono);
+  font-size: 11px; letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--silver);
+  margin-top: 20px;
+  font-weight: 500;
+}
+
+/* ============================================================
+   FUNNEL — animated horizontal bars
+   ============================================================ */
+.funnel-frame {
+  background: var(--cream);
+  border: 1px solid var(--line);
+  padding: 48px 56px;
+  margin-top: 32px;
+  position: relative;
+}
+.funnel-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.funnel-head .lbl {
+  font-family: var(--mono);
+  font-size: 11px; letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--silver);
+  font-weight: 600;
+}
+.funnel-head .total {
+  font-family: var(--serif);
+  font-size: 64px;
+  font-weight: 320;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em;
+}
+.funnel-head .total em {
+  font-style: italic; color: var(--coral); font-weight: 340;
+}
+.funnel-head .arrow-big {
+  font-family: var(--serif); font-size: 48px;
+  font-weight: 280; color: var(--silver);
+}
+
+.funnel-rows { display: grid; gap: 14px; }
+.funnel-row {
+  display: grid;
+  grid-template-columns: 320px 1fr 70px;
+  gap: 24px;
+  align-items: center;
+  padding: 8px 0;
+}
+.funnel-row .label {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.4;
+}
+.funnel-row .label small {
+  display: block;
+  font-weight: 400;
+  font-size: 12.5px;
+  color: var(--silver);
+  margin-top: 3px;
+  letter-spacing: 0;
+}
+.fbar {
+  height: 28px;
+  background: var(--paper-2);
+  position: relative;
+  overflow: hidden;
+}
+.fbar-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 0;
+  background: linear-gradient(90deg, var(--coral), var(--high));
+  transition: width 1.6s var(--ease-out);
+}
+.funnel-row:nth-child(1) .fbar-fill { background: linear-gradient(90deg, var(--crit), var(--coral)); }
+.funnel-row:nth-child(2) .fbar-fill { background: linear-gradient(90deg, var(--coral), var(--high)); }
+.funnel-row:nth-child(3) .fbar-fill { background: linear-gradient(90deg, var(--high), var(--gold)); }
+.funnel-row:nth-child(4) .fbar-fill { background: linear-gradient(90deg, var(--gold), var(--teal-deep)); }
+.funnel-row:nth-child(5) .fbar-fill { background: linear-gradient(90deg, var(--teal-deep), var(--teal)); }
+.funnel-row:nth-child(6) .fbar-fill { background: linear-gradient(90deg, var(--teal), var(--silver)); }
+.funnel-row:nth-child(7) .fbar-fill { background: linear-gradient(90deg, var(--silver), #B8B19E); }
+
+.funnel-row .count {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 380;
+  color: var(--ink);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.funnel-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 32px; padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.funnel-foot .note {
+  font-size: 14px;
+  color: var(--ink-2);
+  max-width: 540px;
+  font-style: italic;
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 100;
+}
+.funnel-foot .big {
+  font-family: var(--serif);
+  font-size: 56px;
+  font-style: italic;
+  color: var(--coral);
+  font-weight: 320;
+  letter-spacing: -.02em;
+  font-variation-settings: "opsz" 100;
+}
+
+/* Decisions table */
+.decisions {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+.decision {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  gap: 24px;
+  align-items: flex-start;
+  padding: 24px 28px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  transition: all .3s var(--ease-out);
+}
+.decision:hover { transform: translateX(4px); border-color: var(--silver); }
+.decision .h {
+  font-family: var(--mono);
+  font-size: 9.5px; letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--silver);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.decision .v {
+  font-family: var(--sans);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+/* ============================================================
+   OPS CARDS — for "long run" section
+   ============================================================ */
+.ops-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 24px;
+}
+.ops-card {
+  background: var(--cream);
+  border: 1px solid var(--line);
+  padding: 36px 36px;
+  transition: all .4s var(--ease-out);
+  position: relative;
+  overflow: hidden;
+}
+.ops-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--sh-2);
+}
+.ops-card .icon {
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--paper-2);
+  color: var(--ink);
+  margin-bottom: 24px;
+  border-radius: 4px;
+  transition: all .4s var(--ease-out);
+}
+.ops-card:hover .icon {
+  background: var(--ink);
+  color: var(--coral);
+  transform: rotate(-4deg);
+}
+.ops-card h4 {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.25;
+  margin: 0 0 14px;
+  letter-spacing: -.005em;
+}
+.ops-card p {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--ink-2);
+  margin: 0 0 12px;
+}
+.ops-card ul {
+  font-size: 14px;
+  color: var(--ink-2);
+  margin: 12px 0 0;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+.ops-card ul li { margin: 6px 0; }
+.ops-card.feature {
+  grid-column: span 2;
+  background: linear-gradient(135deg, var(--ink) 0%, var(--navy-soft) 100%);
+  color: var(--cream);
+  border: none;
+}
+.ops-card.feature h4 {
+  color: var(--cream);
+  font-size: 32px;
+  font-weight: 360;
+}
+.ops-card.feature h4 em {
+  font-style: italic; color: var(--teal-bright);
+}
+.ops-card.feature p { color: rgba(245,241,232,.82); font-size: 16px; }
+.ops-card.feature ul li { color: rgba(245,241,232,.82); }
+.ops-card.feature .icon {
+  background: rgba(20,229,229,.15);
+  color: var(--teal-bright);
+}
+.ops-card.feature:hover .icon {
+  background: var(--teal-bright);
+  color: var(--ink);
+}
+.ops-card.feature code {
+  background: rgba(20,229,229,.12);
+  color: var(--teal-bright);
+}
+
+/* ============================================================
+   MANIFESTO
+   ============================================================ */
+.manifesto {
+  font-family: var(--serif);
+  font-size: clamp(40px, 6vw, 96px);
+  line-height: 1.05;
+  font-weight: 320;
+  letter-spacing: -.03em;
+  margin: 0 0 60px;
+  font-variation-settings: "opsz" 144;
+  color: var(--cream);
+  max-width: 1100px;
+}
+.manifesto em {
+  font-style: italic;
+  font-weight: 300;
+  background: linear-gradient(110deg, var(--teal-bright) 0%, var(--coral) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin-top: 60px;
+  border-top: 1px solid rgba(255,255,255,.12);
+}
+.pillar {
+  padding: 36px 36px 36px 0;
+  border-right: 1px solid rgba(255,255,255,.08);
+  position: relative;
+}
+.pillar:nth-child(3n) { border-right: 0; padding-right: 0; }
+.pillar:nth-child(n+4) {
+  padding-top: 36px;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+.pillar:hover .num { color: var(--coral); }
+.pillar .num {
+  font-family: var(--mono);
+  font-size: 11px; letter-spacing: .2em;
+  color: var(--teal-bright);
+  font-weight: 600;
+  margin-bottom: 18px;
+  transition: color .3s var(--ease-out);
+}
+.pillar h5 {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.25;
+  margin: 0 0 12px;
+  color: var(--cream);
+  letter-spacing: -.005em;
+}
+.pillar p {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: rgba(245,241,232,.62);
+  margin: 0;
+}
+
+.signoff {
+  margin-top: 80px;
+  padding-top: 36px;
+  border-top: 1px solid rgba(255,255,255,.12);
+  display: flex; justify-content: space-between; align-items: baseline;
+  flex-wrap: wrap; gap: 18px;
+  font-family: var(--mono);
+  font-size: 11px; letter-spacing: .14em;
+  text-transform: uppercase;
+  color: rgba(245,241,232,.4);
+}
+.signoff .name {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--cream);
+  font-weight: 380;
+}
+
+/* ============================================================
+   FLOATING BACK TO TOP
+   ============================================================ */
+.top-fab {
+  position: fixed;
+  bottom: 32px; right: 32px;
+  width: 56px; height: 56px;
+  background: var(--ink);
+  color: var(--cream);
+  display: flex; align-items: center; justify-content: center;
+  border: none;
+  cursor: pointer;
+  box-shadow: var(--sh-3);
+  opacity: 0;
+  pointer-events: none;
+  transition: all .4s var(--ease-out);
+  z-index: 70;
+}
+.top-fab.show { opacity: 1; pointer-events: auto; }
+.top-fab:hover {
+  background: var(--coral);
+  transform: translateY(-4px);
+  box-shadow: 0 24px 48px rgba(255,107,88,.35);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1024px) {
+  .chapter-rail { display: none; }
+  .method-grid { grid-template-columns: repeat(2, 1fr); gap: 32px; }
+  .method-line::before, .method-line::after { display: none; }
+  .qcards { grid-template-columns: 1fr; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-cell.featured { grid-column: span 2; }
+  .ops-grid { grid-template-columns: 1fr; }
+  .ops-card.feature { grid-column: auto; }
+  .pillars { grid-template-columns: 1fr; }
+  .pillar { border-right: 0; padding-right: 0; }
+  .pillar:nth-child(n+2) { border-top: 1px solid rgba(255,255,255,.08); padding-top: 28px; }
+  .funnel-row { grid-template-columns: 1fr; gap: 8px; }
+  .funnel-row .count { text-align: left; }
+  .issue { grid-template-columns: 1fr; gap: 12px; padding: 24px; }
+  .issue .ix { font-size: 22px; }
+  .decision { grid-template-columns: 1fr; }
+  .hero-strip { grid-template-columns: repeat(2, 1fr); gap: 24px 0; }
+  .hero-keystat { display: none; }
+  .impact { padding: 36px 32px; }
+  .lane { padding: 24px 22px; }
+}
+@media (max-width: 600px) {
+  .wrap, .wrap-narrow { padding: 80px 22px; }
+  .hero { padding: 100px 22px 60px; }
+  .masthead { padding: 14px 22px; font-size: 10px; }
+  .masthead .meta { display: none; }
+  .stat-grid { grid-template-columns: 1fr; }
+  .stat-cell.featured { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .hero-orb { animation: none; }
+  .reveal, .reveal-stagger > * { opacity: 1; transform: none; }
+}
+@media print {
+  .chapter-rail, .top-fab, .progress-rail, .scroll-cue, .masthead { display: none; }
+  .hero { min-height: auto; }
+  .reveal, .reveal-stagger > * { opacity: 1; transform: none; }
+  body::before { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-rail"><div class="progress-fill" id="progress"></div></div>
+
+<header class="masthead" id="masthead">
+  <span class="mark"><span class="mark-dot"></span> Field Notes — Sword Health</span>
+  <span class="meta">Sampath Reddy · Data Operations Engineer · Take-home Part 1 · 228 rows</span>
+</header>
+
+<aside class="chapter-rail" id="chapterRail">
+  <ol>
+    <li><a href="#hero" data-target="hero"><span class="dot"></span><span class="label">Cover</span></a></li>
+    <li><a href="#approach" data-target="approach"><span class="dot"></span><span class="label">My approach</span></a></li>
+    <li><a href="#step1" data-target="step1"><span class="dot"></span><span class="label">Business first</span></a></li>
+    <li><a href="#step2" data-target="step2"><span class="dot"></span><span class="label">Profile</span></a></li>
+    <li><a href="#step3" data-target="step3"><span class="dot"></span><span class="label">Spec compare</span></a></li>
+    <li><a href="#step4" data-target="step4"><span class="dot"></span><span class="label">Six checks</span></a></li>
+    <li><a href="#numbers" data-target="numbers"><span class="dot"></span><span class="label">Numbers</span></a></li>
+    <li><a href="#problems" data-target="problems"><span class="dot"></span><span class="label">Problems</span></a></li>
+    <li><a href="#impact" data-target="impact"><span class="dot"></span><span class="label">Why it matters</span></a></li>
+    <li><a href="#funnel" data-target="funnel"><span class="dot"></span><span class="label">Marketing list</span></a></li>
+    <li><a href="#ops" data-target="ops"><span class="dot"></span><span class="label">For the long run</span></a></li>
+    <li><a href="#close" data-target="close"><span class="dot"></span><span class="label">How I use AI</span></a></li>
+  </ol>
+</aside>
+
+<!-- ========================== HERO ========================== -->
+<section class="hero" id="hero">
+  <div class="hero-orb one"></div>
+  <div class="hero-orb two"></div>
+  <div class="hero-orb three"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-spot" id="heroSpot"></div>
+
+  <div class="ecg-line">
+    <svg viewBox="0 0 1200 60" preserveAspectRatio="none">
+      <path d="M0 30 L200 30 L220 30 L240 10 L260 50 L280 30 L320 30 L340 20 L360 40 L380 30 L600 30 L620 30 L640 5 L660 55 L680 30 L900 30 L920 30 L940 10 L960 50 L980 30 L1200 30"/>
+    </svg>
+  </div>
+
+  <div class="hero-keystat">
+    <div class="num">228</div>
+  </div>
+
+  <div class="hero-inner">
+    <div class="kicker">
+      <span class="pulse"></span>
+      Field Notes
+      <span class="divider"></span>
+      Eligibility File · Take-home Part 1
+    </div>
+
+    <h1>The file is mostly clean.<br>
+      Here's <span class="italic">what isn't</span> &mdash; <span class="ampersand">&amp;</span> <span class="italic">how I found it.</span></h1>
+
+    <p class="hero-sub">A walkthrough of how I checked <em>eligibility_1.csv</em> using AI as a smart helper on my team. AI did the heavy checking. Every important call &mdash; severity, what to do, who to tell &mdash; was made by me.</p>
+
+    <div class="hero-cta">
+      <a href="#approach" class="btn btn-primary">
+        Walk me through it
+        <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#close" class="btn btn-ghost">
+        How I work with AI
+        <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="hero-strip">
+      <div class="hero-stat">
+        <div class="lbl">In the file</div>
+        <div class="val"><span class="counter" data-target="228">0</span> <em>rows</em></div>
+      </div>
+      <div class="hero-stat">
+        <div class="lbl">Problems found</div>
+        <div class="val"><span class="counter" data-target="9">0</span> <em>in total</em></div>
+      </div>
+      <div class="hero-stat">
+        <div class="lbl">Critical</div>
+        <div class="val"><span class="counter" data-target="2">0</span> <em>blocking</em></div>
+      </div>
+      <div class="hero-stat">
+        <div class="lbl">Marketing list</div>
+        <div class="val">228&rarr;<span class="counter" data-target="89">0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-cue">Scroll to read</div>
+</section>
+
+<!-- ========================== APPROACH ========================== -->
+<section id="approach">
+  <div class="scan-line"></div>
+  <div class="wrap">
+    <div class="reveal">
+      <div class="section-num">Chapter 00 · Methodology</div>
+      <h2 class="section-h">Four steps. Six AI questions.<br><span class="italic">Every important call is mine.</span></h2>
+      <p class="lede">Most people open the file and ask AI &ldquo;find everything wrong.&rdquo; I do four things in order. Each step has a clear purpose. Each AI question is shaped to look at one thing only. The judgment is always mine.</p>
+    </div>
+
+    <div class="method-line">
+      <div class="method-grid reveal-stagger">
+        <div class="method-step">
+          <div class="num-circle">i</div>
+          <h3>Understand the business first</h3>
+          <p>No AI yet. I think about who uses this data and what goes wrong if it's bad.</p>
+        </div>
+        <div class="method-step">
+          <div class="num-circle">ii</div>
+          <h3>Look at what's in the file</h3>
+          <p>I ask AI to describe each column &mdash; just facts, no opinions yet.</p>
+        </div>
+        <div class="method-step">
+          <div class="num-circle">iii</div>
+          <h3>Compare to what we agreed</h3>
+          <p>I give AI the agreed list of required fields and ask what's missing.</p>
+        </div>
+        <div class="method-step">
+          <div class="num-circle">iv</div>
+          <h3>Run six focused checks</h3>
+          <p>Each AI question looks for one type of problem. I decide what's important.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================== STEP 1 ========================== -->
+<section id="step1" style="background: var(--paper-2);">
+  <div class="scan-line"></div>
+  <div class="wrap">
+    <div class="reveal">
+      <div class="section-num">Chapter 01 · Before opening the file</div>
+      <h2 class="section-h">Three questions I answered <span class="italic">before</span> writing a single AI prompt.</h2>
+      <p class="lede">If I open the file first, AI gives me technical findings without business meaning. Thinking about the business first means every problem I find has a real-world reason behind it &mdash; not just a number on a screen.</p>
+    </div>
+
+    <div class="qcards reveal-stagger">
+      <div class="qcard">
+        <span class="qmark">i.</span>
+        <h4>Who uses this data downstream?</h4>
+        <p><strong>The signup system</strong> &mdash; when a member tries to enroll, this file is checked. Bad data means a real member gets denied.</p>
+        <p><strong>Marketing</strong> &mdash; outreach campaigns to invite members. Bad data means mail to the wrong address, or worse, to a child.</p>
+        <p><strong>Customer Success</strong> &mdash; owns the client relationship. They get the call when something looks wrong.</p>
+      </div>
+      <div class="qcard">
+        <span class="qmark">ii.</span>
+        <h4>What's the worst that can happen?</h4>
+        <p>This is healthcare data, not a marketing list. The worst cases are big: marketing the wrong program to the wrong age group, missing rows quietly denying people coverage, and private health data getting leaked.</p>
+      </div>
+      <div class="qcard">
+        <span class="qmark">iii.</span>
+        <h4>What does &ldquo;doing this job well&rdquo; mean?</h4>
+        <p>The Data Operations team is who gets the call when the file silently breaks at 3 AM. So my job isn't &ldquo;does this one file pass.&rdquo; It's &ldquo;what would I want to know if this same file shows up next week, and the week after.&rdquo;</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================== STEP 2 ========================== -->
+<section id="step2">
+  <div class="scan-line"></div>
+  <div class="wrap-narrow">
+    <div class="reveal">
+      <div class="section-num">Chapter 02 · First AI question</div>
+      <h2 class="section-h">Tell me what's in the file.<br><span class="italic">No opinions yet.</span></h2>
+      <p class="lede">My first AI question. I want to understand the file first &mdash; no problems, no fixes, just facts. The constraint that matters most: <em>do not flag issues yet</em>.</p>
+    </div>
+
+    <div class="triptych reveal">
+      <div class="lane lane-prompt">
+        <div class="term-bar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="title">step02 · profile-prompt.txt</span>
+        </div>
+        <div class="lane-tag">What I asked AI</div>
+<pre><span class="com"># This is a healthcare eligibility file.
+# I just want to understand what's in it. Don't flag problems yet.</span>
+
+For each column, please tell me:
+  &mdash; the column name
+  &mdash; what kind of data it holds (text, numbers, dates, categories)
+  &mdash; how many rows are blank
+  &mdash; how many unique values
+  &mdash; the top 3 values for columns with limited choices
+  &mdash; any inconsistent formatting (like phone numbers
+    written in different ways)
+
+<span class="com"># Give me exact numbers in a table. I'm going to check them.</span></pre>
+      </div>
+
+      <div class="lane lane-ai">
+        <div class="lane-tag">AI's answer</div>
+<pre>column            type      blank  unique  notes
+member ID         text      0      223    5 IDs appear twice  &laquo; check
+family ID         text      0      94     groups members into families
+status            category  0      2      Active 225, Inactive 3
+last name         text      0      94     varies by family
+first name        text      0      225    placeholder names (synthetic)
+date of birth     text      6      &mdash;       month/day/year format
+email             text      10     92     often shared within family
+address           text      0      94     all "Main Street" (synthetic)
+city/state/zip    text      0      &mdash;       some ZIPs only have 4 digits  &laquo; check
+phone             text      7      89     two formats mixed
+relationship      category  0      3      Employee 94, Spouse 63, Child 71
+gender            category  0      2      coded as 1 or 2, no labels  &laquo; check</pre>
+      </div>
+
+      <div class="lane lane-judge">
+        <div class="lane-tag">My take (not from AI)</div>
+        <p>Three things to look into next. None are problems yet &mdash; just questions.</p>
+        <ul>
+          <li>The file has one row per person, with multiple people sharing each family ID. That makes sense.</li>
+          <li>The <strong>member ID</strong> column should be unique &mdash; one ID per person. It's not. I need to find out why.</li>
+          <li>Gender is shown as 1 or 2 with no labels. I won't guess.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================== STEP 3 ========================== -->
+<section id="step3" style="background: var(--paper-2);">
+  <div class="scan-line"></div>
+  <div class="wrap-narrow">
+    <div class="reveal">
+      <div class="section-num">Chapter 03 · Compare to what we agreed</div>
+      <h2 class="section-h">Almost every required field <span class="italic">is filled in.</span></h2>
+      <p class="lede">I gave AI the list of fields the client agreed to send (the &ldquo;required fields&rdquo;). I asked AI to count missing values <em>by pattern</em> &mdash; so I'd see if blanks group together or if it's just random.</p>
+    </div>
+
+    <div class="triptych reveal">
+      <div class="lane lane-prompt">
+        <div class="term-bar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="title">step03 · spec-compare.txt</span>
+        </div>
+        <div class="lane-tag">What I asked AI</div>
+<pre><span class="com"># Per our agreement with the client, required fields are:
+#   family ID, member ID, first name, last name, dob, relationship</span>
+
+Count how many rows have each required field blank.
+
+Then group the missing rows by pattern. I want to know:
+  &mdash; Are there rows missing several fields at once?
+  &mdash; Or are blanks scattered across different rows?
+
+<span class="com"># Show me a table of patterns, not a list of every bad row.</span></pre>
+      </div>
+      <div class="lane lane-ai">
+        <div class="lane-tag">AI's answer</div>
+<pre>Required fields - blank counts:
+  member ID        0
+  family ID        0
+  first name       0
+  last name        0
+  date of birth    6   (rows 14, 65, 70, 145, 155, 186)
+  relationship     0
+
+Missing patterns:
+  All required fields filled:    222 rows
+  Only date of birth blank:        6 rows
+
+No row is missing more than one required field.
+Date of birth is the only required field with any blanks.</pre>
+      </div>
+      <div class="lane lane-judge">
+        <div class="lane-tag">My take</div>
+        <p>99.7% of required fields are filled. That's actually really clean for a real-world healthcare file.</p>
+        <p>What I won't do: include those 6 rows in the marketing list (can't filter by age without a birthdate) or use them for signup checks (can't confirm who they are). I'll set them aside and ask the client to send the missing dates.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================== STEP 4 (DARK) ========================== -->
+<section id="step4" class="section-dark">
+  <div class="scan-line"></div>
+  <div class="wrap-narrow">
+    <div class="reveal">
+      <div class="section-num dark">Chapter 04 · The six focused checks</div>
+      <h2 class="section-h">This is where I split from people who say<br><span class="italic">&ldquo;find everything wrong.&rdquo;</span></h2>
+      <p class="lede">I ask six specific questions. Each one points AI at one type of problem. AI doesn't decide what's important &mdash; I do.</p>
+    </div>
+
+    <div class="substep reveal">
+      <span class="ix">4a.</span>
+      <h3>Duplicates &mdash; same row twice <em>vs.</em> same ID for two different people</h3>
+    </div>
+    <div class="triptych reveal">
+      <div class="lane lane-prompt">
+        <div class="term-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">4a · duplicates.txt</span></div>
+        <div class="lane-tag">What I asked AI</div>
+<pre>Two separate checks please:
+
+1. Are any rows literally identical (every column the same)?
+
+2. Is the member ID column unique?
+   If not, for each repeated ID show me:
+     &mdash; which row numbers it appears on
+     &mdash; which family ID each row belongs to
+     &mdash; whether they're in the same family (probably a duplicate row)
+       OR different families (different people sharing one ID)
+
+<span class="com"># These are two different problems with two different fixes.
+# Same person twice = clean it up.
+# Two people sharing one ID = much worse.</span></pre>
+      </div>
+      <div class="lane lane-ai">
+        <div class="lane-tag">AI's answer</div>
+<pre>Identical rows: 0
+
+Member IDs that appear more than once (5 IDs, 10 rows):
+
+  ID 0014201:  rows 105,106  | both family 0014200       | SAME FAMILY  &rarr; duplicate
+  ID 0014801:  rows 123,124  | both family 0014800       | SAME FAMILY  &rarr; duplicate
+  ID 0011900:  rows 46,227   | families 0011900 + 0019300 | DIFFERENT &rarr; <span style="color:#FF6B58">2 PEOPLE, SAME ID</span>
+  ID 0015900:  rows 151,179  | families 0015900 + 0017200 | DIFFERENT &rarr; <span style="color:#FF6B58">2 PEOPLE, SAME ID</span>
+  ID 0018400:  rows 206,209  | families 0018400 + 0018500 | DIFFERENT &rarr; <span style="color:#FF6B58">2 PEOPLE, SAME ID</span></pre>
+      </div>
+      <div class="lane lane-judge">
+        <div class="lane-tag">My take</div>
+        <p><strong>This is the biggest problem in the whole file.</strong> Two of the matches are just the same person listed twice &mdash; easy fix. But three are <em>different people sharing one member ID</em>. That means the client's system isn't actually keeping IDs unique.</p>
+        <p>If I quietly clean this file, the next weekly file will have the same problem &mdash; maybe with different IDs, maybe silent. I need to tell Customer Success today, not wait. Severity: <span class="badge b-crit">Critical</span></p>
+      </div>
+    </div>
+
+    <div class="substep reveal">
+      <span class="ix">4b.</span>
+      <h3>Where are the blanks &mdash; <em>random or grouped?</em></h3>
+    </div>
+    <div class="triptych reveal">
+      <div class="lane lane-prompt">
+        <div class="term-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">4b · null-clusters.txt</span></div>
+        <div class="lane-tag">What I asked AI</div>
+<pre>For email, phone, and address:
+  1. Count how many rows are blank.
+  2. Tell me which families those blanks belong to.
+
+I want to know: are the blanks spread across many families,
+or do they group on a few specific families?
+
+<span class="com"># Spread out = random data entry mistakes.
+# Grouped on families = something broken in how the client exports data.</span></pre>
+      </div>
+      <div class="lane lane-ai">
+        <div class="lane-tag">AI's answer</div>
+<pre>Email: 10 blanks
+  Group: 4 from family 0018100 (entire household has no email)
+  Group: 2 from family 0013000
+  Scattered: rows 9, 18, 19, 20
+
+Phone: 7 blanks
+  rows 81, 82  (same family)
+  rows 128, 129 (same family)
+  scattered: 157, 168, 190
+
+Address: 0 blanks (all rows have addresses)</pre>
+      </div>
+      <div class="lane lane-judge">
+        <div class="lane-tag">My take</div>
+        <p>The blanks group by family. That tells me the client's system is missing this contact info at the household level &mdash; not random typos. The Lastname181 family has zero email coverage for any of its 4 people; they can only be reached by mail. Severity: <span class="badge b-med">Medium</span> &mdash; the file works, but Growth needs to know which families can only be reached one way.</p>
+      </div>
+    </div>
+
+    <div class="substep reveal">
+      <span class="ix">4c.</span>
+      <h3>Are formats <em>consistent?</em></h3>
+    </div>
+    <div class="triptych reveal">
+      <div class="lane lane-prompt">
+        <div class="term-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">4c · formats.txt</span></div>
+        <div class="lane-tag">What I asked AI</div>
+<pre>Check three columns for format consistency:
+
+1. Phone numbers: how many use "(123) 456-7890" style
+   vs how many use "1234567890" (no spaces or symbols)?
+
+2. Date of birth: do all values follow month/day/year format?
+   Any that don't fit that pattern?
+
+3. ZIP codes: how many digits do they have?
+   They should all be 5. How many are not?
+
+<span class="com"># Just give me the counts. I'll figure out what to do.</span></pre>
+      </div>
+      <div class="lane lane-ai">
+        <div class="lane-tag">AI's answer</div>
+<pre>Phone formats:
+  118 rows  "(NNN) NNN-NNNN" style
+  103 rows  "NNNNNNNNNN" (10 digits, no symbols)
+    7 blank
+  &rarr; the file mixes 2 formats. Fix: pick one, convert.
+
+Date of birth:
+  All 222 non-blank dates are in month/day/year format. Clean.
+
+ZIP code length:
+  5 digits:  177 rows
+  4 digits:   51 rows  &laquo; should not happen</pre>
+      </div>
+    </div>
+
+    <div class="substep reveal">
+      <span class="ix">4d.</span>
+      <h3>Testing my guess about the broken ZIPs <em>(this is the move)</em></h3>
+    </div>
+    <p class="reveal" style="color: rgba(245,241,232,.78); max-width: 720px; font-size: 17px; line-height: 1.6;">
+      I have a guess about what's causing the bad ZIPs. I'll ask AI to check if I'm right. <strong style="color: var(--cream);">If 4-digit ZIPs show up in the wrong states, my guess is wrong &mdash; and I'll know.</strong>
+    </p>
+    <div class="triptych reveal">
+      <div class="lane lane-prompt">
+        <div class="term-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">4d · zip-hypothesis.txt</span></div>
+        <div class="lane-tag">What I asked AI</div>
+<pre>My guess about the 4-digit ZIPs:
+Excel (or a similar tool) probably turned the ZIP column
+into a number, which deletes any zero at the start.
+This would only affect states whose ZIPs start with 0:
+Massachusetts, New Hampshire, Vermont, Rhode Island,
+Maine, New Jersey, Connecticut, Delaware, Puerto Rico.
+
+Please check three things:
+
+1. Which states do the 4-digit ZIPs come from?
+
+2. Do any 4-digit ZIPs come from states whose ZIPs DON'T start with 0?
+   <span class="com">(If yes, my guess is wrong - tell me.)</span>
+
+3. For the affected states, what percent of their rows
+   have the broken ZIP? Some? Most? All?</pre>
+      </div>
+      <div class="lane lane-ai">
+        <div class="lane-tag">AI's answer</div>
+<pre>4-digit ZIPs by state:
+  MA: 13 rows    NH: 12 rows    ME:  9 rows
+  CT:  7 rows    VT:  4 rows    RI:  4 rows
+  NJ:  2 rows
+  &mdash;&mdash;&mdash;
+  Total: 51 rows, 7 states.
+
+NO 4-digit ZIPs from states whose ZIPs don't start with 0.
+<span style="color:#14E5E5; font-weight:700">Your guess is correct.</span>
+
+Coverage: 100% of rows from these 7 states have the broken
+ZIP. Not just some &mdash; all of them.</pre>
+      </div>
+      <div class="lane lane-judge">
+        <div class="lane-tag">My take</div>
+        <p>The fix on our side is easy &mdash; add the missing zero back. <strong>But the more interesting finding is what this tells me about the client's system.</strong> 100% of those rows are broken &mdash; not some, all. That means it's a systematic problem in their export, not a one-off mistake.</p>
+        <p>The right action: tell the client &ldquo;your system is converting the ZIP to a number, which deletes the leading zero. Please send the ZIP as text instead.&rdquo; Otherwise this happens every weekly file. Severity: <span class="badge b-high">High</span></p>
+      </div>
+    </div>
+
+    <div class="substep reveal">
+      <span class="ix">4e.</span>
+      <h3>Sanity checks the spec <em>didn't think to mention</em></h3>
+    </div>
+    <div class="triptych reveal">
+      <div class="lane lane-prompt">
+        <div class="term-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">4e · sanity.txt</span></div>
+        <div class="lane-tag">What I asked AI</div>
+<pre>Three sanity checks I'd expect to be true:
+
+1. People marked "Child" should be young - usually under 26.
+   How many "Child" rows are 18 or older? How many are 26 or older?
+
+2. If the employee is marked Inactive but their family members
+   (spouse or kids) are still Active - that's strange.
+   Are there any families like this?
+
+3. Every spouse and child should have an employee in their family.
+   Are there any spouses or children with no employee?
+   <span class="com">(That would mean broken family connections in the data.)</span></pre>
+      </div>
+      <div class="lane lane-ai">
+        <div class="lane-tag">AI's answer</div>
+<pre>1. "Child" rows by computed age:
+     18 or older: 55 of 71 rows
+     26 or older: 38 rows
+     <span class="com">(Example: row 28 is age 51, listed as Child.)</span>
+   So "Child" doesn't actually mean young in this file.
+
+2. Inactive employee with Active dependents: 1 family
+     Family 0018200 (Lastname182):
+       Employee at row 198 = Inactive
+       Spouse and kids at rows 199, 200, 201 = Active
+
+3. Spouses or children with no employee in their family: 0
+   Every dependent has an employee. Family connections look good.</pre>
+      </div>
+      <div class="lane lane-judge">
+        <div class="lane-tag">My take</div>
+        <p><strong>Three things.</strong></p>
+        <p><strong>One:</strong> the &ldquo;Child&rdquo; tag doesn't mean young. 55 of 71 are 18 or older. So I can't use the relationship column to figure out age &mdash; I have to calculate it from date of birth, every time.</p>
+        <p><strong>Two:</strong> the Inactive-employee-Active-dependents family is a policy question for Customer Success, not a data bug. I'll suppress the whole family until they answer.</p>
+        <p><strong>Three:</strong> every dependent has an employee in their family. So family connections are reliable. Good news.</p>
+      </div>
+    </div>
+
+    <div class="substep reveal">
+      <span class="ix">4f.</span>
+      <h3>Privacy check</h3>
+    </div>
+    <div class="triptych reveal">
+      <div class="lane lane-prompt">
+        <div class="term-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">4f · privacy-scan.txt</span></div>
+        <div class="lane-tag">What I asked AI</div>
+<pre>This file has private health info. Please check:
+
+1. Are there any free-text columns where someone might have
+   typed sensitive info by mistake? (Like addresses with notes
+   such as "send to home, has cancer" - these happen in real data.)
+
+2. Are there any 9-digit numbers (Social Security number shape)
+   showing up in name or address columns by mistake?
+
+3. Any dates that look like birthdays appearing in fields
+   they shouldn't be in?
+
+<span class="com"># Don't try to check legal compliance - that's a lawyer's job.
+# Just spot anything that looks structurally weird.</span></pre>
+      </div>
+      <div class="lane lane-ai">
+        <div class="lane-tag">AI's answer</div>
+<pre>1. Free-text columns: only the address column. All values are
+   "&lt;number&gt; Main Street" &mdash; clearly placeholder data, no leak risk
+   in this test file.
+
+2. No 9-digit numbers (SSN-shaped) found in name or address columns.
+   No medical or diagnosis text detected.
+
+Note: this is a structure-only check. In a real file, the
+address line 2 / apartment field can carry leaked notes
+<span class="com">(real cases like "send to roommate Jim - has cancer" exist
+in production data)</span> and should be reviewed by a person.</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================== NUMBERS ========================== -->
+<section id="numbers">
+  <div class="scan-line"></div>
+  <div class="wrap">
+    <div class="reveal">
+      <div class="section-num">Chapter 05 · The numbers, with confidence</div>
+      <h2 class="section-h">The counts they asked for &mdash;<br><span class="italic">plus one column they didn't.</span></h2>
+      <p class="lede">AI gave me the counts. I added a confidence column to mark which numbers I trust completely vs which I'd hedge on. The medium-confidence rows are the most interesting &mdash; that's where the real conversation should happen.</p>
+    </div>
+
+    <div class="stat-grid reveal-stagger">
+      <div class="stat-cell">
+        <div class="lbl">Total rows</div>
+        <div class="val"><span class="counter" data-target="228">0</span></div>
+        <div class="conf conf-h">High confidence</div>
+      </div>
+      <div class="stat-cell">
+        <div class="lbl">Unique members</div>
+        <div class="val"><span class="counter" data-target="223">0</span></div>
+        <div class="note">3 IDs are shared between different people, so we have 226 actual people across 223 IDs</div>
+        <div class="conf conf-m">Medium</div>
+      </div>
+      <div class="stat-cell">
+        <div class="lbl">Unique emails</div>
+        <div class="val"><span class="counter" data-target="92">0</span></div>
+        <div class="note">Excludes 10 blanks; case ignored</div>
+        <div class="conf conf-h">High</div>
+      </div>
+      <div class="stat-cell">
+        <div class="lbl">Unique phones</div>
+        <div class="val"><span class="counter" data-target="89">0</span></div>
+        <div class="note">Excludes 7 blanks; digits only</div>
+        <div class="conf conf-h">High</div>
+      </div>
+      <div class="stat-cell">
+        <div class="lbl">Unique addresses</div>
+        <div class="val"><span class="counter" data-target="94">0</span></div>
+        <div class="note">No apartment number column &mdash; real count could be higher</div>
+        <div class="conf conf-m">Medium</div>
+      </div>
+      <div class="stat-cell">
+        <div class="lbl">Members 18+</div>
+        <div class="val"><span class="counter" data-target="207">0</span></div>
+        <div class="note">Excludes 6 rows with missing birthdate</div>
+        <div class="conf conf-h">High</div>
+      </div>
+      <div class="stat-cell">
+        <div class="lbl">Members 13&ndash;17</div>
+        <div class="val"><span class="counter" data-target="5">0</span></div>
+        <div class="conf conf-h">High</div>
+      </div>
+      <div class="stat-cell">
+        <div class="lbl">Members 0&ndash;12</div>
+        <div class="val"><span class="counter" data-target="10">0</span></div>
+        <div class="note">Includes newborns (born 2023)</div>
+        <div class="conf conf-h">High</div>
+      </div>
+      <div class="stat-cell">
+        <div class="lbl">Employees</div>
+        <div class="val"><span class="counter" data-target="94">0</span></div>
+        <div class="conf conf-h">High</div>
+      </div>
+      <div class="stat-cell">
+        <div class="lbl">Dependents (spouse + child)</div>
+        <div class="val"><span class="counter" data-target="134">0</span></div>
+        <div class="note">Spouse 63, Child 71</div>
+        <div class="conf conf-h">High</div>
+      </div>
+      <div class="stat-cell dark">
+        <div class="lbl">Grand total</div>
+        <div class="val"><span class="counter" data-target="228">0</span></div>
+        <div class="note">94 employees + 134 dependents adds up &check;</div>
+      </div>
+      <div class="stat-cell featured">
+        <div class="lbl">Marketing list (final)</div>
+        <div class="val"><span class="counter" data-target="89">0</span></div>
+        <div class="note">After all rules and judgment calls applied</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================== PROBLEMS ========================== -->
+<section id="problems" style="background: var(--paper-2);">
+  <div class="scan-line"></div>
+  <div class="wrap">
+    <div class="reveal">
+      <div class="section-num">Chapter 06 · Problems found</div>
+      <h2 class="section-h">9 problems found.<br>The biggest one <span class="italic">isn't a data bug.</span></h2>
+      <p class="lede">For each problem, I made a decision &mdash; not just flagged it. That's the difference between &ldquo;quality check&rdquo; and &ldquo;running operations.&rdquo; QC says &ldquo;something's wrong.&rdquo; Ops says &ldquo;here's what we're doing about it.&rdquo;</p>
+    </div>
+
+    <div class="issues reveal-stagger">
+      <div class="issue crit">
+        <div class="ix">01</div>
+        <div><span class="badge b-crit">Critical</span></div>
+        <div class="what"><strong>3 cases of two different people sharing one member ID</strong> (rows 46/227, 151/179, 206/209). The client's system isn't keeping IDs unique.</div>
+        <div class="decision">Leave these rows out of this load. Tell Customer Success today. Until the client fixes their system, every weekly file could have this same problem.</div>
+      </div>
+      <div class="issue crit">
+        <div class="ix">02</div>
+        <div><span class="badge b-crit">Critical</span></div>
+        <div class="what"><strong>51 rows with broken ZIP codes</strong> in 7 Northeast states (MA, NH, VT, RI, ME, NJ, CT). 100% of rows from these states are affected.</div>
+        <div class="decision">Easy fix on our side: add the missing zero back. But also tell the client to fix the export &mdash; otherwise this repeats every week.</div>
+      </div>
+      <div class="issue high">
+        <div class="ix">03</div>
+        <div><span class="badge b-high">High</span></div>
+        <div class="what"><strong>2 likely duplicate rows</strong> (rows 105/106 and 123/124) &mdash; same family, same person listed twice.</div>
+        <div class="decision">Remove duplicates based on member ID, name, and birthdate. Ask Customer Success if this happens regularly.</div>
+      </div>
+      <div class="issue high">
+        <div class="ix">04</div>
+        <div><span class="badge b-high">High</span></div>
+        <div class="what"><strong>1 family with mixed status</strong> (family 0018200): the employee is Inactive, but the spouse and kids are still Active.</div>
+        <div class="decision">Suppress the whole family from this load. Ask Customer Success: do dependents stay covered when the employee is no longer covered?</div>
+      </div>
+      <div class="issue high">
+        <div class="ix">05</div>
+        <div><span class="badge b-high">High</span></div>
+        <div class="what"><strong>6 rows missing birthdate</strong> (rows 14, 65, 70, 145, 155, 186). Required field.</div>
+        <div class="decision">Leave them out of marketing (can't verify they're 18+). Ask the client to send the missing dates.</div>
+      </div>
+      <div class="issue med">
+        <div class="ix">06</div>
+        <div><span class="badge b-med">Medium</span></div>
+        <div class="what"><strong>&ldquo;Child&rdquo; doesn't mean &ldquo;under 18.&rdquo;</strong> 55 of 71 &ldquo;Child&rdquo; rows are 18+, 38 are 26+.</div>
+        <div class="decision">Never use the relationship column to figure out age. Always calculate age from birthdate.</div>
+      </div>
+      <div class="issue med">
+        <div class="ix">07</div>
+        <div><span class="badge b-med">Medium</span></div>
+        <div class="what"><strong>Phone formats are inconsistent:</strong> 118 use &ldquo;(123) 456-7890&rdquo; style, 103 use &ldquo;1234567890&rdquo;.</div>
+        <div class="decision">Convert all phones to one format on load. Not blocking.</div>
+      </div>
+      <div class="issue med">
+        <div class="ix">08</div>
+        <div><span class="badge b-med">Medium</span></div>
+        <div class="what"><strong>Email/phone blanks group by family</strong> (10 emails, 7 phones missing).</div>
+        <div class="decision">Families with no email can only be reached by mail. Tell Growth so they can plan the campaign mix.</div>
+      </div>
+      <div class="issue low">
+        <div class="ix">09</div>
+        <div><span class="badge b-low">Low</span></div>
+        <div class="what"><strong>Gender column shows 1 or 2 with no labels</strong> in the spec or file.</div>
+        <div class="decision">Note my assumption (1 = Male, 2 = Female by US convention). Confirm with the client. Don't quietly map it.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================== IMPACT ========================== -->
+<section id="impact">
+  <div class="scan-line"></div>
+  <div class="wrap">
+    <div class="reveal">
+      <div class="section-num">Chapter 07 · Why these matter</div>
+      <h2 class="section-h">This is the part AI didn't tell me.<br><span class="italic">I figured it out.</span></h2>
+      <p class="lede">AI helps me check things faster. But I focus my own thinking on this: what does each problem actually mean for the business?</p>
+    </div>
+
+    <div class="impact-stack reveal-stagger">
+      <article class="impact">
+        <div class="label">A safety problem, not just a data problem</div>
+        <h4>The shared-ID problem is <em>the biggest one.</em></h4>
+        <p>If I quietly load those three problem rows, three different people end up sharing IDs with someone else. They could end up getting medical care under the wrong person's record. In healthcare, that's not just a data issue &mdash; it's a safety incident.</p>
+        <p>The right fix isn't &ldquo;just remove the duplicates.&rdquo; It's: stop those three rows from loading, ask the client to give them new IDs, and set up ongoing checks so this doesn't slip through again.</p>
+        <div class="footnote">Critical · Tell CS today</div>
+      </article>
+
+      <article class="impact">
+        <div class="label">Some members get worse service than others</div>
+        <h4>The broken ZIPs map to the 7 states with the <em>highest mail-return rates.</em></h4>
+        <p>Mail that doesn't arrive doesn't just annoy members &mdash; it delays them signing up, pushes back when their care can start, and makes Sword look bad. A boring report says &ldquo;51 ZIPs are wrong.&rdquo;</p>
+        <p>A useful report says: <em>&ldquo;Until the client fixes their export, every member in 7 Northeast states will get their welcome packet about 5 days later than everyone else.&rdquo;</em> That's the report Customer Success can actually use to push the client.</p>
+        <div class="footnote">High · Push to client engineering</div>
+      </article>
+
+      <article class="impact">
+        <div class="label">Tell the right people early</div>
+        <h4>Marketing list drops 60%. <em>Talk to Growth before they plan.</em></h4>
+        <p>Started with 228 rows. Final marketable list: 89 contacts. The right conversation with Growth isn't &ldquo;sorry, smaller list.&rdquo;</p>
+        <p>It's a 15-minute meeting on how we could grow it: ask the client for the 6 missing birthdates (gets us 6 more), use better email logic at the household level (gets us about 30 more), or reach dependents through a separate campaign.</p>
+        <div class="footnote">Run this meeting this week</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ========================== FUNNEL ========================== -->
+<section id="funnel" style="background: var(--paper-2);">
+  <div class="scan-line"></div>
+  <div class="wrap-narrow">
+    <div class="reveal">
+      <div class="section-num">Chapter 08 · The marketing list</div>
+      <h2 class="section-h">228 rows in.<br><span class="italic">89 reachable contacts out.</span></h2>
+      <p class="lede">Every drop has a reason. Every reason was a decision I made on purpose.</p>
+    </div>
+
+    <div class="funnel-frame reveal">
+      <div class="funnel-head">
+        <div>
+          <div class="lbl">Where the 139 dropped rows went</div>
+          <div class="total"><span class="counter" data-target="228">0</span> <span class="arrow-big">&rarr;</span> <em><span class="counter" data-target="89">0</span></em></div>
+        </div>
+      </div>
+      <div class="funnel-rows">
+        <div class="funnel-row">
+          <div class="label">Same email shared with family<small>kept the employee, dropped spouse / child</small></div>
+          <div class="fbar"><div class="fbar-fill" data-pct="100"></div></div>
+          <div class="count">100</div>
+        </div>
+        <div class="funnel-row">
+          <div class="label">Under 18<small>can't market to minors</small></div>
+          <div class="fbar"><div class="fbar-fill" data-pct="14"></div></div>
+          <div class="count">14</div>
+        </div>
+        <div class="funnel-row">
+          <div class="label">Same address shared<small>kept the employee, dropped duplicates</small></div>
+          <div class="fbar"><div class="fbar-fill" data-pct="7"></div></div>
+          <div class="count">7</div>
+        </div>
+        <div class="funnel-row">
+          <div class="label">Missing birthdate<small>can't verify they're 18+</small></div>
+          <div class="fbar"><div class="fbar-fill" data-pct="6"></div></div>
+          <div class="count">6</div>
+        </div>
+        <div class="funnel-row">
+          <div class="label">Two people sharing one ID<small>can't trust who's who</small></div>
+          <div class="fbar"><div class="fbar-fill" data-pct="6"></div></div>
+          <div class="count">6</div>
+        </div>
+        <div class="funnel-row">
+          <div class="label">Family with mixed status<small>employee inactive, dependents active &mdash; pending CS</small></div>
+          <div class="fbar"><div class="fbar-fill" data-pct="4"></div></div>
+          <div class="count">4</div>
+        </div>
+        <div class="funnel-row">
+          <div class="label">Inactive members<small>no longer eligible</small></div>
+          <div class="fbar"><div class="fbar-fill" data-pct="2"></div></div>
+          <div class="count">2</div>
+        </div>
+      </div>
+      <div class="funnel-foot">
+        <div class="note">If Growth was planning at 228 contacts, this is a conversation to have <em>before</em> the campaign &mdash; not after.</div>
+        <div class="big">&minus;60%</div>
+      </div>
+    </div>
+
+    <div class="reveal" style="margin-top: 56px;">
+      <div class="section-num">Chapter 08b · Edge-case decisions</div>
+      <div class="decisions reveal-stagger">
+        <div class="decision">
+          <div><div class="h">Edge case</div><div class="v">Multiple family members share an email</div></div>
+          <div><div class="h">My choice</div><div class="v">Keep the employee, drop spouse and kids</div></div>
+          <div><div class="h">Why</div><div class="v">The employee signed up for the benefit. Reaching out to dependents through their personal channel is a separate campaign.</div></div>
+        </div>
+        <div class="decision">
+          <div><div class="h">Edge case</div><div class="v">Family with mixed status (Inactive employee, Active dependents)</div></div>
+          <div><div class="h">My choice</div><div class="v">Drop the whole family until Customer Success answers</div></div>
+          <div><div class="h">Why</div><div class="v">When the rule isn't clear, drop and ask &mdash; never market to people who might not be covered.</div></div>
+        </div>
+        <div class="decision">
+          <div><div class="h">Edge case</div><div class="v">Rows missing birthdate</div></div>
+          <div><div class="h">My choice</div><div class="v">Drop them</div></div>
+          <div><div class="h">Why</div><div class="v">Can't check the 18+ rule without a birthdate. Small loss vs the risk of mailing to a child.</div></div>
+        </div>
+        <div class="decision">
+          <div><div class="h">Edge case</div><div class="v">Rows where two different people share one ID</div></div>
+          <div><div class="h">My choice</div><div class="v">Drop all of those rows</div></div>
+          <div><div class="h">Why</div><div class="v">If I can't trust which person is which, I shouldn't be marketing to either &mdash; could be a privacy issue.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================== OPS ========================== -->
+<section id="ops">
+  <div class="scan-line"></div>
+  <div class="wrap">
+    <div class="reveal">
+      <div class="section-num">Chapter 09 · For the long run</div>
+      <h2 class="section-h">If I owned the pager &mdash;<br><span class="italic">here's what I'd build.</span></h2>
+      <p class="lede">A QA check is a one-time thing. Data Operations runs every week, every day, forever. Here's what I'd add to the pipeline so these problems never reach Sword again.</p>
+    </div>
+
+    <div class="ops-grid reveal-stagger">
+      <div class="ops-card">
+        <div class="icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <h4>Hard-fail rules at intake</h4>
+        <p>Rules the spec doesn't list, but should:</p>
+        <ul>
+          <li>Member ID must be unique. If not, stop the load entirely.</li>
+          <li>ZIP must be 5 digits after we add the leading zero. Auto-pad and log; alert if more than 1% needed padding.</li>
+          <li>Family status check: if a family has dependents, the employee must exist and have the same status as them.</li>
+          <li>Always calculate age from birthdate. Never trust the relationship column.</li>
+        </ul>
+      </div>
+
+      <div class="ops-card">
+        <div class="icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg>
+        </div>
+        <h4>Weekly monitoring</h4>
+        <p>If a member is missing from the file, they're no longer eligible &mdash; but we can't see that without comparing. So:</p>
+        <ul>
+          <li>Alert if total row count changes by more than 5% week over week.</li>
+          <li>Show net additions vs net drops &mdash; so terminations are visible, not silent.</li>
+          <li>Alert if address-change rate jumps over 1% &mdash; usually a sign of an upstream problem.</li>
+          <li>New state codes &mdash; means the client expanded coverage. Tell Growth.</li>
+          <li>Track how often we have to pad ZIPs &mdash; so we know if the client is fixing it.</li>
+        </ul>
+      </div>
+
+      <div class="ops-card">
+        <div class="icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2L4 7v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-5z"/></svg>
+        </div>
+        <h4>Privacy habits</h4>
+        <p>This is healthcare data. Three habits, every time:</p>
+        <ul>
+          <li>Real patient data never leaves my laptop. AI prompts describe shape, not actual values.</li>
+          <li>Sample rows shared with anyone are made up.</li>
+          <li>Logs and notebooks get cleaned of any real info before being attached to tickets.</li>
+        </ul>
+      </div>
+
+      <div class="ops-card">
+        <div class="icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </div>
+        <h4>Reconcile every week</h4>
+        <p>Every weekly file should be checked against a baseline:</p>
+        <ul>
+          <li>Number of employees should match what the client said their headcount is.</li>
+          <li>Family count change should match expected employee turnover.</li>
+          <li>How reachable members are (% with email vs phone) tracked over time.</li>
+        </ul>
+      </div>
+
+      <div class="ops-card feature">
+        <div class="icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 6V3m0 18v-3m6-9h3M3 12h3m11.66-7.07l1.41-1.41M4.93 19.07l1.41-1.41M17.66 17.66l1.41 1.41M4.93 4.93l1.41 1.41"/><circle cx="12" cy="12" r="4"/></svg>
+        </div>
+        <h4>What this file tells me about <em>the client's system</em></h4>
+        <p>The clues in this file tell me a story about the client's pipeline that the spec doesn't.</p>
+        <ul>
+          <li><strong>The broken ZIPs</strong> &rarr; their export is going through Excel or a similar tool that turns the ZIP into a number.</li>
+          <li><strong>Two people sharing IDs</strong> &rarr; the member ID isn't actually a database key in their system. It's calculated, and they don't enforce uniqueness.</li>
+          <li><strong>Mixed phone formats in one file</strong> &rarr; the data comes from multiple places (probably HR system + self-service entry, or two HR systems combined).</li>
+        </ul>
+        <p style="margin-top: 18px;">This is the conversation I'd want with the client in week two: not <em>&ldquo;your file has bugs&rdquo;</em> but <em>&ldquo;here's what your file is telling me about your pipeline &mdash; let's fix the parts that affect every future load.&rdquo;</em></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================== CLOSE ========================== -->
+<section id="close" class="section-dark">
+  <div class="scan-line"></div>
+  <div class="wrap-narrow">
+    <div class="reveal">
+      <div class="section-num dark">Chapter 10 · How I work with AI</div>
+      <p class="manifesto">AI is a smart helper on my team. <em>I tell it where to look. I check what it gives me back. The judgment is always mine.</em></p>
+    </div>
+
+    <div class="pillars reveal-stagger">
+      <div class="pillar">
+        <div class="num">01 / FRAME FIRST</div>
+        <h5>Business first, then AI</h5>
+        <p>I think about who uses the data and what goes wrong before writing any AI prompt. Otherwise AI gives me technical answers without business meaning.</p>
+      </div>
+      <div class="pillar">
+        <div class="num">02 / SHAPED PROMPTS</div>
+        <h5>Every question has a shape</h5>
+        <p>&ldquo;Just describe, don't interpret.&rdquo; &ldquo;Test this guess.&rdquo; &ldquo;Give me exact numbers.&rdquo; I tell AI what kind of answer I want.</p>
+      </div>
+      <div class="pillar">
+        <div class="num">03 / I CHECK</div>
+        <h5>I double-check the important stuff</h5>
+        <p>I read the shared-ID rows myself. I confirmed the ZIP guess by counting. AI is a tool &mdash; I check the work.</p>
+      </div>
+      <div class="pillar">
+        <div class="num">04 / I OVERRIDE</div>
+        <h5>I push back when I disagree</h5>
+        <p>AI didn't flag &ldquo;Child = adult&rdquo; as a problem on its own. I made that call &mdash; because it changes how every system after this calculates age.</p>
+      </div>
+      <div class="pillar">
+        <div class="num">05 / MY JUDGMENT</div>
+        <h5>Severity, decisions, what to escalate &mdash; mine</h5>
+        <p>None of that came from AI. AI checked. I judged. That's what makes the check useful instead of just thorough.</p>
+      </div>
+      <div class="pillar">
+        <div class="num">06 / PRIVACY</div>
+        <h5>Real data never leaves my laptop</h5>
+        <p>Prompts describe the shape of data, not the values. Samples are made up. Logs get cleaned. Healthcare data demands it.</p>
+      </div>
+    </div>
+
+    <div class="signoff">
+      <div>
+        <div class="name">&mdash; Sampath Reddy</div>
+        <div style="margin-top: 8px;">Sword Health · Data Operations Engineer · Take-home walkthrough</div>
+      </div>
+      <div>228 rows reviewed · eligibility_1.csv · Part 1 of 2</div>
+    </div>
+  </div>
+</section>
+
+<button class="top-fab" id="topFab" aria-label="Back to top">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+(function(){
+  const $ = (s, c) => (c||document).querySelector(s);
+  const $$ = (s, c) => Array.from((c||document).querySelectorAll(s));
+
+  const progress = $('#progress');
+  const masthead = $('#masthead');
+  const chapterRail = $('#chapterRail');
+  const topFab = $('#topFab');
+  const heroSpot = $('#heroSpot');
+  const sections = $$('section[id]');
+  const navLinks = $$('.chapter-rail a');
+  const darkSections = ['hero', 'step4', 'close'];
+
+  // ---------- Scroll progress + masthead theme + chapter rail ----------
+  function onScroll() {
+    const scrolled = window.scrollY;
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = total > 0 ? (scrolled / total) * 100 : 0;
+    progress.style.width = pct + '%';
+
+    // After the hero, show chapter rail + top fab
+    if (scrolled > window.innerHeight * 0.7) {
+      chapterRail.classList.add('show');
+      topFab.classList.add('show');
+    } else {
+      chapterRail.classList.remove('show');
+      topFab.classList.remove('show');
+    }
+
+    // Detect active section
+    let activeId = '';
+    sections.forEach(s => {
+      const top = s.offsetTop - 200;
+      if (scrolled >= top) activeId = s.id;
+    });
+    navLinks.forEach(a => a.classList.toggle('active', a.dataset.target === activeId));
+
+    // Masthead light/dark
+    if (darkSections.includes(activeId)) {
+      masthead.classList.add('dark');
+    } else {
+      masthead.classList.remove('dark');
+    }
+  }
+  document.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // ---------- Top fab ----------
+  topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  // ---------- Hero mouse spotlight ----------
+  const hero = $('.hero');
+  if (hero) {
+    hero.addEventListener('mousemove', (e) => {
+      const r = hero.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * 100;
+      const y = ((e.clientY - r.top) / r.height) * 100;
+      heroSpot.style.setProperty('--mx', x + '%');
+      heroSpot.style.setProperty('--my', y + '%');
+    });
+  }
+
+  // ---------- Reveal on scroll ----------
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+  $$('.reveal, .reveal-stagger, .scan-line, .method-line').forEach(el => io.observe(el));
+
+  // ---------- Animated counters ----------
+  const counterIO = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const el = e.target;
+        const target = parseInt(el.dataset.target, 10) || 0;
+        const duration = 1400;
+        const start = performance.now();
+        function step(now) {
+          const t = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - t, 4);
+          el.textContent = Math.round(target * eased).toLocaleString();
+          if (t < 1) requestAnimationFrame(step);
+          else el.textContent = target.toLocaleString();
+        }
+        requestAnimationFrame(step);
+        counterIO.unobserve(el);
+      }
+    });
+  }, { threshold: 0.4 });
+  $$('.counter').forEach(el => counterIO.observe(el));
+
+  // ---------- Funnel bars ----------
+  const funnelIO = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        $$('.fbar-fill').forEach((bar, i) => {
+          setTimeout(() => {
+            bar.style.width = bar.dataset.pct + '%';
+          }, i * 140);
+        });
+        funnelIO.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+  const funnelEl = $('.funnel-rows');
+  if (funnelEl) funnelIO.observe(funnelEl);
+
+  // ---------- Smooth scroll for in-page anchors ----------
+  $$('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', (ev) => {
+      const id = a.getAttribute('href').slice(1);
+      const tgt = document.getElementById(id);
+      if (tgt) {
+        ev.preventDefault();
+        window.scrollTo({ top: tgt.offsetTop - 20, behavior: 'smooth' });
+      }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
